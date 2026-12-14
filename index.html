@@ -1566,7 +1566,7 @@ async function buildBackupZip(recs){
   for (const r of recs) {
     entries.push({path: `${(r.folder || GENERAL).replace(/[\\/:*?"<>|]/g, "_")}/${r.name}`, data: new Uint8Array(await r.blob.arrayBuffer())});
     const m = r.meta || {};
-    rows.push([r.name, r.folder || GENERAL, m.date, m.currency, m.amount, m.supplier, m.initials, r.pages || 1, new Date(r.created).toISOString().slice(0, 10)]);
+    rows.push([r.name, r.folder || GENERAL, m.date, m.currency, m.amount, m.supplier, m.initials, r.pages || 1, r.created ? new Date(r.created).toISOString().slice(0, 10) : ""]);
   }
   entries.push({path: "slip-list.csv", data: enc.encode("﻿" + rows.map(x => x.map(csvCell).join(",")).join("\r\n"))});
   const t = new Date(), stamp = `${String(t.getFullYear()).slice(2)}${String(t.getMonth() + 1).padStart(2, "0")}${String(t.getDate()).padStart(2, "0")}`;
