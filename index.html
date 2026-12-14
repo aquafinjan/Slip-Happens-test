@@ -1217,7 +1217,7 @@ function extractFields(raw, defCur, ignoreNames){
     if (T3.test(L)) rank = 3; else if (T2.test(L) && !BAD.test(L)) rank = 2;
     if (!rank) return;
     if (rank === 3 && /SUB\s*-?\s*TOTAL|TENDER|CHANGE/i.test(L)) return;
-    if (/\bTOTAL\b|\bDUE\b|\bPAYABLE\b/i.test(L)) sawTotalWord = true;
+    if (/\bTOTAL\b|\bDUE\b|\bPAYABLE\b/i.test(L) && !/SUB\s*-?\s*TOTAL/i.test(L)) sawTotalWord = true;
     let vals = money(L);
     if (!vals.length && lines[i+1] && !REF_LINE.test(lines[i+1])) vals = money(lines[i+1]); // amount printed on the next line
     if (!vals.length) return;
@@ -1238,10 +1238,37 @@ function extractFields(raw, defCur, ignoreNames){
       if (later.length) total = Math.max(...later.map(c => c.v)); else if (tv.length) total += tv[tv.length-1];
     }
     out.amount = Math.round(total*100)/100;
-  } else if (!sawTotalWord) { // fall back to the largest money-looking number with decimals
-    // (when a TOTAL line was there but unreadable, leave the amount empty rather than guess)
-    let mx = 0; lines.forEach(L => { if (BAD.test(L) || REF_LINE.test(L) || /\b(VAT|TAX)\b/i.test(L)) return; money(L).filter(x => x.dec).forEach(x => { if (x.v > mx) mx = x.v; }); });
-    if (mx) out.amount = Math.round(mx*100)/100;
+  } else {
+    // The TOTAL line had no readable number (cut off, smudged or folded).
+    // 1) A subtotal is the best stand-in when nothing is added after it (no tip, service charge or delivery fee).
+    let sub = 0;
+    const extra = /\b(TIP|TIPS|GRATUITY|SERVICE\s*(CHARGE|FEE)|DELIVERY|SURCHARGE|LEVY)\b/i.test(text);
+    if (!extra) lines.forEach(L => { if (/SUB\s*-?\s*TOTAL/i.test(L)) money(L).filter(x => x.dec).forEach(x => { if (x.v > sub) sub = x.v; }); });
+    // 2) An "incl. VAT" amount gives the total back: 15% VAT of R22.89 means a total of R175.50.
+    let fromVat = 0;
+    lines.forEach(L => {
+      const m = /\bVAT\b[^\d%]*(\d{1,2}(?:[.,]\d+)?)\s?%[^\n]*?\bINCL?/i.exec(L) || /\bINCL?\w*\b[^\n]*?\bVAT\b[^\d%]*(\d{1,2}(?:[.,]\d+)?)\s?%/i.exec(L);
+      if (!m) return; const rate = parseNum(m[1]); const v = money(L).filter(x => x.dec).map(x => x.v);
+      if (rate > 0 && rate < 40 && v.length) fromVat = Math.round(v[v.length-1] * (100 + rate) / rate * 100) / 100;
+    });
+    // 3) With no total line at all, the largest money-looking number with decimals (card digits and VAT lines are never used).
+    //    When a total line was there but unreadable, never guess an item price.
+    let mx = 0; if (!sawTotalWord) lines.forEach(L => { if (BAD.test(L) || REF_LINE.test(L) || /\b(VAT|TAX)\b/i.test(L)) return; money(L).filter(x => x.dec).forEach(x => { if (x.v > mx) mx = x.v; }); });
+    let pick = sub || mx;
+    // when VAT gives the total back, take the printed amount that agrees with it (VAT is rounded, so allow a few cents),
+    // or else the item prices added up, if they agree with it too
+    if (fromVat) {
+      let near = 0, items = 0;
+      lines.forEach(L => {
+        if (REF_LINE.test(L) || /\b(VAT|TAX)\b/i.test(L)) return;
+        const v = money(L).filter(x => x.dec);
+        v.forEach(x => { if (Math.abs(x.v - fromVat) <= 0.05 && x.v > near) near = x.v; });
+        if (!T3.test(L) && !T2.test(L) && !BAD.test(L) && v.length) items += v[v.length-1].v;
+      });
+      items = Math.round(items*100)/100;
+      if (near) pick = near; else if (items && Math.abs(items - fromVat) <= 0.05) pick = items;
+    }
+    if (pick) out.amount = Math.round(pick*100)/100;
   }
 
   /* supplier */
