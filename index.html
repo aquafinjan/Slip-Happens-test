@@ -275,6 +275,8 @@
   .inp::placeholder{color:#4F6280}
   .inp:focus{border-color:var(--sky)}
   .inp.sug{border-color:rgba(220,180,90,.75);background:rgba(220,180,90,.07)}
+  .inp.nodate{border-color:rgba(226,93,72,.7);background:rgba(226,93,72,.08)}
+  .fwarn{display:block;margin-top:6px;font-size:12px;line-height:1.4;color:#F08B78}
   .seg{background:var(--field);border:1px solid var(--line)}
   .seg button{color:var(--muted)}
   .seg button.on{background:var(--raise);color:#fff;box-shadow:0 0 0 1px rgba(41,168,220,.35)}
@@ -330,7 +332,10 @@
       <label class="f"><span>Usual currency</span>
         <input class="inp" id="setupCur" maxlength="3" autocapitalize="characters" list="curList" value="ZAR">
       </label>
-      <p class="muted" style="margin:0 0 14px">Your initials go at the end of every file name. You can change them later in Settings.</p>
+      <label class="f"><span>Your company (optional)</span>
+        <input class="inp" id="setupCo" autocomplete="organization" placeholder="e.g. Acme Trading">
+      </label>
+      <p class="muted" style="margin:0 0 14px">Your initials go at the end of every file name. Your company name helps the reader skip it when it looks for the supplier. You can change both later in Settings.</p>
       <button class="btn block" id="setupGo">Start scanning</button>
     </div>
   </section>
@@ -389,6 +394,7 @@
     <div class="card">
       <label class="f" id="fl-date"><span>Date <i class="ai-dot"></i></span>
         <input class="inp" type="date" id="fDate">
+        <small class="fwarn hidden" id="dateWarn">No date found on the slip, so today's date is filled in. Please check it.</small>
       </label>
       <div class="two">
         <label class="f" id="fl-cur"><span>Currency <i class="ai-dot"></i></span>
@@ -472,7 +478,7 @@
     <div class="card">
       <h3>Our company name</h3>
       <p class="muted" style="margin:0 0 12px">Names the reader should never pick as the supplier (your own company appears on invoices addressed to you). Separate with commas.</p>
-      <input class="inp" id="sIgnore" autocomplete="off" placeholder="e.g. ACMS">
+      <input class="inp" id="sIgnore" autocomplete="off" placeholder="e.g. Acme Trading">
     </div>
     <div class="card">
       <h3>PDF size</h3>
@@ -484,13 +490,13 @@
     </div>
     <div class="card">
       <h3>AI reading <span class="tag gold" style="margin-left:6px">Most accurate</span></h3>
-      <p class="muted" style="margin:0 0 12px">Reads logos, handwritten tips and handwritten totals. Paste a Claude API key (from console.anthropic.com). Each slip costs well under R1. The key stays on this phone only. Leave it empty to use the free reader on the phone.</p>
+      <p class="muted" style="margin:0 0 12px">Reads logos, handwritten tips and handwritten totals. Paste a Claude API key (from console.anthropic.com). Each slip costs well under R1. The key stays on this phone only. <b>With a key saved, photos of your slips are sent to Anthropic to be read.</b> Leave it empty to keep everything on the phone and use the free reader.</p>
       <input class="inp" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="margin-bottom:10px">
       <div class="rowb"><button class="btn sm" id="sKeySave">Save key</button><button class="btn ghost sm" id="sKeyDel">Remove</button><span class="muted grow" id="sKeyState" style="align-self:center;text-align:right"></span></div>
     </div>
     <div class="card">
       <h3>Read slips automatically</h3>
-      <p class="muted" style="margin:0 0 12px">The app reads the date, currency, amount and supplier on the phone itself and fills them in for you to check. Nothing is sent anywhere.</p>
+      <p class="muted" style="margin:0 0 12px" id="aiPrivacy">The app reads the date, currency, amount and supplier and fills them in for you to check.</p>
       <div class="seg" id="aiSeg">
         <button data-ai="1">On</button>
         <button data-ai="0">Off (type it myself)</button>
@@ -1064,7 +1070,8 @@ $("#pagesNext").onclick = () => { if (!S.pages.length) return; openDetails(); };
 const F = {date: $("#fDate"), cur: $("#fCur"), amt: $("#fAmt"), sup: $("#fSup"), init: $("#fInit")};
 const sugMap = {date:"fl-date", cur:"fl-cur", amt:"fl-amt", sup:"fl-sup"};
 function setSug(k, on){ $("#" + sugMap[k]).classList.toggle("sug-on", on); F[k].classList.toggle("sug", on); }
-Object.entries(F).forEach(([k, el]) => el.addEventListener("input", () => { S.touched[k] = true; if (sugMap[k]) setSug(k, false); updateName(); }));
+function setDateWarn(on){ $("#dateWarn").classList.toggle("hidden", !on); F.date.classList.toggle("nodate", on); }
+Object.entries(F).forEach(([k, el]) => el.addEventListener("input", () => { S.touched[k] = true; if (sugMap[k]) setSug(k, false); if (k === "date") setDateWarn(false); updateName(); }));
 
 function todayISO(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
 function cleanAmount(v){
@@ -1091,7 +1098,7 @@ function updateName(){
 }
 function openDetails(){
   S.sug = {}; S.touched = {};
-  F.date.value = ""; F.cur.value = S.currency; F.amt.value = ""; F.sup.value = ""; F.init.value = S.initials;
+  F.date.value = todayISO(); setDateWarn(false); F.cur.value = S.currency; F.amt.value = ""; F.sup.value = ""; F.init.value = S.initials;
   Object.keys(sugMap).forEach(k => setSug(k, false));
   $("#fFolderName").textContent = S.folder;
   $("#sugNote").textContent = "";
@@ -1184,8 +1191,12 @@ function extractFields(raw, defCur, ignoreNames){
   /* amount */
   // remove dates, times and percentages first so "DUE BY 31-10-26" can't become an amount of 26
   const DATE_RE = /\b\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}\b|\b\d{1,2}(?:st|nd|rd|th)?[\s\-.]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s\-.,]*\d{2,4}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d{1,3}(?:[.,]\d+)?\s?%/gi;
+  // masked card numbers ("****1234", "XXXX XXXX 4821") are never money
+  const MASK_RE = /(?:[*xX#•·]{2,}[\s-]*)+\d{2,6}\b/g;
+  // lines that only carry payment references; never borrow an amount from them
+  const REF_LINE = /\b(CARD\s*(NO|NUMBER|#)?|VISA|MASTER\s*CARD|MAESTRO|AMEX|DEBIT|CREDIT|PAN|AUTH(ORI[SZ]ATION)?|APPROVAL|APPR|REF(ERENCE)?|RRN|STAN|TERMINAL|TID|MID|INVOICE\s*NO|RECEIPT\s*NO|SEQ)\b/i;
   const money = line => {
-    const L = line.replace(DATE_RE, " ");
+    const L = line.replace(MASK_RE, " ").replace(DATE_RE, " ");
     const re = /(\d{1,3}(?:[ , ']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d%])/g;
     const r = []; let m;
     while ((m = re.exec(L))) {
@@ -1200,14 +1211,15 @@ function extractFields(raw, defCur, ignoreNames){
   const T3 = /(BALANCE\s*DUE|AMOUNT\s*DUE|TOTAL\s*DUE|AMOUNT\s*PAYABLE|TOTAL\s*PAYABLE|GRAND\s*TOTAL|TOTAL\s*CHARGES|INVOICE\s*TOTAL|TOTAL\s*\(?\s*INC|NET\s*PAYABLE|AMOUNT\s*TO\s*PAY|TO\s*PAY\b|TOTAL\s*AMOUNT\s*DUE|PLEASE\s*PAY)/i;
   const T2 = /(TOTAL\s*AMOUNT|BILL\s*TOTAL|\bTOTAL\b|\bTOTAAL\b|\bJUMLA\b|\bAMOUNT\b|\bPAID\b|CARD\s*(PAYMENT|SALE)|\bSALE\b)/i;
   const BAD = /SUB\s*-?\s*TOTAL|TOTAL\s*(VAT|TAX|DISCOUNT|ITEMS?|QTY|SAVINGS|TIME)|VAT\s*AMOUNT|TAX\s*AMOUNT|CHANGE|TENDER|ROUNDING|DISCOUNT|BALANCE\s*B\/?F|OPENING\s*BALANCE|ITEMS?\s*SOLD|\bQTY\b|POINTS|EXCL\.?\s*VAT|\bEXCL\b/i;
-  const amts = [];
+  const amts = []; let sawTotalWord = false;
   lines.forEach((L, i) => {
     let rank = 0;
     if (T3.test(L)) rank = 3; else if (T2.test(L) && !BAD.test(L)) rank = 2;
     if (!rank) return;
     if (rank === 3 && /SUB\s*-?\s*TOTAL|TENDER|CHANGE/i.test(L)) return;
+    if (/\bTOTAL\b|\bDUE\b|\bPAYABLE\b/i.test(L)) sawTotalWord = true;
     let vals = money(L);
-    if (!vals.length && lines[i+1]) vals = money(lines[i+1]);           // amount printed on the next line
+    if (!vals.length && lines[i+1] && !REF_LINE.test(lines[i+1])) vals = money(lines[i+1]); // amount printed on the next line
     if (!vals.length) return;
     const decs = vals.filter(x => x.dec), pool = decs.length ? decs : vals;
     const v = Math.max(...pool.map(x => x.v));                           // e.g. "Total 1131.30 147.87 1279.17" -> incl. VAT
@@ -1226,8 +1238,9 @@ function extractFields(raw, defCur, ignoreNames){
       if (later.length) total = Math.max(...later.map(c => c.v)); else if (tv.length) total += tv[tv.length-1];
     }
     out.amount = Math.round(total*100)/100;
-  } else { // fall back to the largest money-looking number with decimals
-    let mx = 0; lines.forEach(L => { if (BAD.test(L)) return; money(L).filter(x => x.dec).forEach(x => { if (x.v > mx) mx = x.v; }); });
+  } else if (!sawTotalWord) { // fall back to the largest money-looking number with decimals
+    // (when a TOTAL line was there but unreadable, leave the amount empty rather than guess)
+    let mx = 0; lines.forEach(L => { if (BAD.test(L) || REF_LINE.test(L) || /\b(VAT|TAX)\b/i.test(L)) return; money(L).filter(x => x.dec).forEach(x => { if (x.v > mx) mx = x.v; }); });
     if (mx) out.amount = Math.round(mx*100)/100;
   }
 
@@ -1334,10 +1347,11 @@ async function readSlip(){
   const fill = (k, v) => { if (v === null || v === undefined || v === "") return; if (S.touched[k]) return; F[k].value = v; setSug(k, true); };
   if (S.aiKey && navigator.onLine !== false) {
     try {
-      say(`<div class="status"><span class="spin"></span><span class="grow">Reading the slip with AI… you can start typing meanwhile.</span></div>`);
+      say(`<div class="status"><span class="spin"></span><span class="grow">Sending the slip to Claude AI to read… you can start typing meanwhile.</span></div>`);
       const r = await aiRead(S.pages, token);
       if (S.aiCtl !== token) return;
       if (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) fill("date", r.date);
+      else if (!S.touched.date) setDateWarn(true);
       if (typeof r.currency === "string" && /^[A-Za-z]{3}$/.test(r.currency.trim())) fill("cur", r.currency.trim().toUpperCase());
       if (r.amount !== null && r.amount !== undefined && cleanAmount(r.amount)) fill("amt", cleanAmount(r.amount));
       if (typeof r.supplier === "string" && r.supplier.trim() && !isOwnName(r.supplier)) fill("sup", r.supplier.trim());
@@ -1366,7 +1380,7 @@ async function readSlip(){
     if (S.aiCtl !== token) return;
     window.__lastText = text;
     const r = extractFields(text, S.currency, S.ignore);
-    if (r.date) fill("date", r.date);
+    if (r.date) fill("date", r.date); else if (!S.touched.date) setDateWarn(true);
     if (r.currency) fill("cur", r.currency);
     if (r.amount) fill("amt", cleanAmount(r.amount));
     if (r.supplier) fill("sup", r.supplier);
@@ -1374,6 +1388,7 @@ async function readSlip(){
     say(got ? `<div class="status warn"><span class="grow"><b>Suggested.</b> Check the highlighted fields before saving.</span></div>`
             : `<div class="status warn"><span class="grow">Couldn't make out the details on this slip. Please type them in.</span></div>`);
   } catch (e) {
+    if (!S.touched.date) setDateWarn(true);
     say(isWebLink()
       ? `<div class="status err"><span class="grow">The reader couldn't start. Check you're online for the first scan, or type the details.</span></div>`
       : `<div class="status err"><span class="grow">Reading slips only works when the app is opened from its web link, not as a file. Please type the details for now.</span></div>`);
@@ -1394,7 +1409,7 @@ async function pickFolder(current, title="Save to"){
   });
 }
 async function newProject(){
-  const name = await sheet({title:"New project folder", input:{placeholder:"e.g. Tasty Tilapia"},
+  const name = await sheet({title:"New project folder", input:{placeholder:"e.g. Nairobi site visit"},
     buttons:[{label:"Create", value:"__input"},{label:"Cancel", value:null, cls:"ghost"}]});
   if (!name) return null;
   const clean = name.replace(/\s+/g, " ").trim().slice(0, 40);
@@ -1468,6 +1483,12 @@ $("#saveBtn").onclick = async () => {
     if (parts[0] === "YYMMDD") miss.push("date"); if (cleanCur(F.cur.value).length !== 3) miss.push("currency");
     if (!cleanAmount(F.amt.value)) miss.push("amount"); if (!cleanSupplier(F.sup.value)) miss.push("supplier"); if (!cleanInit(F.init.value)) miss.push("initials");
     toast("Please fill in: " + miss.join(", ")); return;
+  }
+  if (!$("#dateWarn").classList.contains("hidden")) {
+    const go = await sheet({title: "Use today's date?", text: "No date was found on the slip, so today's date is filled in. Save it with today's date, or go back and change it.",
+      buttons: [{label: "Save with today's date", value: 1}, {label: "Change the date", value: 0, cls: "ghost"}]});
+    if (!go) { F.date.focus(); return; }
+    setDateWarn(false);
   }
   const btn = $("#saveBtn"); btn.disabled = true;
   try {
@@ -1709,6 +1730,9 @@ $("#folderMenu").onclick = async () => {
 /* ---------------- settings ---------------- */
 async function renderSettings(){
   $("#sKey").value = ""; $("#sKeyState").textContent = S.aiKey ? "Key saved ✓" : "No key";
+  $("#aiPrivacy").textContent = S.aiKey
+    ? "The app reads the date, currency, amount and supplier and fills them in for you to check. Because an AI key is saved, photos of your slips are sent to Anthropic's Claude to be read. Remove the key to keep everything on this phone."
+    : "The app reads the date, currency, amount and supplier on the phone itself and fills them in for you to check. Nothing is sent anywhere.";
   $("#sInit").value = S.initials; $("#sCur").value = S.currency; $("#sIgnore").value = (S.ignore || []).join(", ");
   $$("#qSeg button").forEach(b => b.classList.toggle("on", b.dataset.q === S.quality));
   $$("#aiSeg button").forEach(b => b.classList.toggle("on", (b.dataset.ai === "1") === S.ai));
@@ -1741,7 +1765,8 @@ $("#setupGo").onclick = async () => {
   const i = cleanInit($("#setupInit").value), c = cleanCur($("#setupCur").value) || "ZAR";
   if (!i) { toast("Please enter your initials"); return; }
   S.initials = i; S.currency = c.length === 3 ? c : "ZAR";
-  await kvSet("initials", S.initials); await kvSet("currency", S.currency);
+  S.ignore = $("#setupCo").value.split(",").map(x => x.trim()).filter(Boolean);
+  await kvSet("initials", S.initials); await kvSet("currency", S.currency); await kvSet("ignore", S.ignore);
   go("home");
 };
 
@@ -1758,7 +1783,12 @@ $("#setupGo").onclick = async () => {
   S.quality = await kvGet("quality", "small");
   S.ai = await kvGet("ai", true);
   S.projects = await kvGet("projects", []);
-  S.ignore = await kvGet("ignore", ["ACMS"]);
+  S.ignore = await kvGet("ignore", null);
+  if (S.ignore === null) {
+    // phones set up before this setting existed relied on the old built-in "ACMS"; keep that for them, new phones start empty
+    S.ignore = S.initials ? ["ACMS"] : [];
+    if (S.initials) await kvSet("ignore", S.ignore);
+  }
   S.aiKey = await kvGet("aiKey", "");
   go(S.initials ? "home" : "setup");
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
