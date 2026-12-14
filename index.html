@@ -1,0 +1,1800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#040A1C">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Slip Happens">
+<title>Slip Happens</title>
+<style>
+  :root{
+    --navy:#00143C; --navy2:#0F2A4E;
+    --sky:#29A8DC; --sky2:#1B7FAB;
+    --gold:#DCB45A; --gold2:#B48228;
+    --ink:#0F2A4E; --muted:#5C7086;
+    --line:#E3E8EF; --paper:#FFFFFF; --bg:#F4F7FA;
+    --danger:#C2412D; --ok:#1E8A5A;
+    --r:14px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; height:100%}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased; font-size:15px;
+    display:flex; flex-direction:column; min-height:100%;
+  }
+  button,input,select{font:inherit; color:inherit}
+  .hidden{display:none !important}
+
+  /* Header */
+  header.top{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff; padding:14px 18px; display:flex; align-items:center; gap:12px;
+    position:sticky; top:0; z-index:20;
+  }
+  header.top .back{background:none;border:0;color:#fff;padding:4px 6px 4px 0;cursor:pointer;display:flex}
+  header.top .back svg{width:22px;height:22px}
+  header.top h1{margin:0; font-size:18px; font-weight:800; letter-spacing:-.01em; flex:1}
+  header.top .who{
+    font-size:12px; font-weight:700; letter-spacing:.06em; color:var(--gold);
+    border:1px solid rgba(220,180,90,.45); border-radius:100px; padding:3px 10px;
+  }
+
+  main{flex:1; width:100%; max-width:560px; margin:0 auto; padding:16px 16px 96px}
+  .screen{display:none}
+  .screen.on{display:block; animation:fade .18s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(4px)} to{opacity:1; transform:none}}
+
+  /* Hero on home */
+  .hero{
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff; border-radius:18px; padding:26px 22px 22px; position:relative; overflow:hidden;
+    margin-bottom:16px;
+  }
+  .hero::after{content:"";position:absolute;right:-70px;top:-70px;width:220px;height:220px;border-radius:50%;
+    background:radial-gradient(circle,rgba(41,168,220,.3),transparent 70%)}
+  .hero::before{content:"";position:absolute;left:-50px;bottom:-90px;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(220,180,90,.2),transparent 70%)}
+  .hero .kicker{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);
+    display:flex;align-items:center;gap:8px;position:relative}
+  .hero .kicker i{width:6px;height:6px;border-radius:50%;background:var(--sky);display:inline-block}
+  .hero h2{margin:10px 0 6px;font-size:26px;font-weight:800;letter-spacing:-.01em;position:relative}
+  .hero p{margin:0 0 18px;color:#C9D6E8;line-height:1.5;font-size:14px;position:relative}
+  .hero .row{display:flex;gap:10px;position:relative}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    border:0;border-radius:11px;padding:13px 16px;font-weight:700;font-size:15px;cursor:pointer;
+    background:var(--navy);color:#fff;text-decoration:none;transition:background .15s, transform .05s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn svg{width:18px;height:18px;flex:none}
+  .btn.sky{background:var(--sky);color:var(--navy)}
+  .btn.gold{background:var(--gold);color:var(--navy)}
+  .btn.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+  .btn.ghostw{background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.22);color:#fff}
+  .btn.wa{background:#25D366;color:#073B1E}
+  .btn.danger{background:var(--danger);color:#fff}
+  .btn.block{width:100%}
+  .btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+  .btn[disabled]{opacity:.5;pointer-events:none}
+  .grow{flex:1}
+
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:16px;
+    box-shadow:0 1px 2px rgba(15,42,78,.04),0 10px 24px -18px rgba(15,42,78,.2);margin-bottom:14px}
+  .card h3{margin:0 0 4px;font-size:16px;color:var(--navy)}
+  .muted{color:var(--muted);font-size:13px;line-height:1.5}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.05em;
+    text-transform:uppercase;color:var(--sky2);background:rgba(41,168,220,.10);border:1px solid rgba(41,168,220,.22);
+    padding:3px 9px;border-radius:100px}
+  .tag.gold{color:var(--gold2);background:rgba(220,180,90,.12);border-color:rgba(220,180,90,.35)}
+
+  /* Lists */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);
+    border-radius:12px;padding:12px;cursor:pointer}
+  .item .ic{width:40px;height:40px;border-radius:10px;background:rgba(41,168,220,.12);color:var(--sky2);
+    display:flex;align-items:center;justify-content:center;flex:none}
+  .item .ic.gold{background:rgba(220,180,90,.16);color:var(--gold2)}
+  .item .ic svg{width:20px;height:20px}
+  .item .t{flex:1;min-width:0}
+  .item .t b{display:block;font-size:15px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .t span{font-size:12px;color:var(--muted)}
+  .item .n{font-size:13px;font-weight:700;color:var(--muted)}
+  .chev{width:16px;height:16px;color:#9AA9BA}
+
+  .file{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:12px}
+  .file img{width:56px;height:76px;object-fit:cover;object-position:top;border-radius:6px;border:1px solid var(--line);background:#fff;flex:none}
+  .file .t{flex:1;min-width:0}
+  .file .nm{font-weight:700;font-size:13.5px;color:var(--navy);word-break:break-all;line-height:1.35}
+  .file .meta{font-size:12px;color:var(--muted);margin:3px 0 8px}
+  .file .acts{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* Section titles */
+  .sec{display:flex;align-items:center;justify-content:space-between;margin:18px 2px 10px}
+  .sec h4{margin:0;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+
+  /* Forms */
+  label.f{display:block;margin-bottom:12px}
+  label.f > span{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);
+    letter-spacing:.03em;text-transform:uppercase;margin-bottom:6px}
+  .inp{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:12px;background:#fff;font-size:16px;outline:none}
+  .inp:focus{border-color:var(--sky)}
+  #fCur,#fInit,#sInit,#sCur,#setupInit,#setupCur{text-transform:uppercase}
+  .inp.sug{border-color:rgba(220,180,90,.8);background:#FFFCF3}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ai-dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:none}
+  .sug-on .ai-dot{display:inline-block}
+  .seg{display:flex;background:#EAF0F5;border-radius:10px;padding:3px;gap:3px}
+  .seg button{flex:1;border:0;background:transparent;border-radius:8px;padding:9px 6px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+  .seg button.on{background:#fff;color:var(--navy);box-shadow:0 1px 3px rgba(15,42,78,.15)}
+
+  .fname{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;background:var(--navy);
+    color:#fff;border-radius:10px;padding:12px;word-break:break-all;line-height:1.4}
+  .fname em{font-style:normal;color:var(--gold)}
+
+  .status{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:13px;
+    background:rgba(41,168,220,.08);border:1px solid rgba(41,168,220,.2);color:var(--sky2);margin-bottom:12px}
+  .status.warn{background:rgba(220,180,90,.12);border-color:rgba(220,180,90,.4);color:var(--gold2)}
+  .status.err{background:rgba(194,65,45,.07);border-color:rgba(194,65,45,.25);color:var(--danger)}
+  .status .grow{line-height:1.4}
+  .spin{width:16px;height:16px;border-radius:50%;border:2.5px solid currentColor;border-right-color:transparent;animation:sp .8s linear infinite;flex:none}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* Crop */
+  .cropwrap{position:relative;background:#0B1830;border-radius:14px;overflow:hidden;touch-action:none;user-select:none}
+  #cropCanvas{display:block;width:100%;touch-action:none}
+  .toolbar{display:flex;gap:8px;margin:12px 0}
+  .toolbar .btn{flex:1}
+
+  /* Pages grid */
+  .pages{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pg{position:relative;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;aspect-ratio:3/4;cursor:pointer}
+  .pg img{width:100%;height:100%;object-fit:contain;background:#fff}
+  .pg .no{position:absolute;left:6px;top:6px;background:var(--navy);color:#fff;font-size:11px;font-weight:800;border-radius:100px;padding:2px 8px}
+  .pg .x{position:absolute;right:5px;top:5px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,20,60,.75);color:#fff;font-size:16px;line-height:1;cursor:pointer}
+  .pg.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--sky2);font-weight:700;font-size:13px;border:2px dashed rgba(41,168,220,.45);background:rgba(41,168,220,.04)}
+  .pg.add svg{width:26px;height:26px}
+
+  .preview{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+  .preview img{height:150px;border-radius:8px;border:1px solid var(--line);background:#fff}
+
+  /* Done */
+  .done-ic{width:64px;height:64px;border-radius:50%;background:rgba(30,138,90,.12);color:var(--ok);display:flex;align-items:center;justify-content:center;margin:6px auto 12px}
+  .done-ic svg{width:32px;height:32px}
+  .center{text-align:center}
+  .stack{display:flex;flex-direction:column;gap:10px}
+  .rowb{display:flex;gap:10px}
+
+  /* Big camera button */
+  .camzone{display:flex;flex-direction:column;align-items:center;position:relative;margin:8px 0 4px}
+  .bigcam{width:132px;height:132px;border-radius:50%;border:6px solid rgba(255,255,255,.18);background:var(--sky);color:var(--navy);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;font-weight:800;font-size:14px;
+    box-shadow:0 0 0 10px rgba(41,168,220,.12),0 16px 32px -12px rgba(0,0,0,.55);transition:transform .08s}
+  .bigcam:active{transform:scale(.96)}
+  .bigcam svg{width:48px;height:48px}
+  .uplink{margin-top:18px;width:100%}
+  .install{display:flex;gap:12px;align-items:flex-start}
+  .install img{width:44px;height:44px;border-radius:11px;flex:none}
+  .wa-ic{width:18px;height:18px;flex:none}
+
+  /* file cards: tag, selection */
+  .file{position:relative;cursor:pointer}
+  .file .top{display:flex;align-items:flex-start;gap:8px}
+  .file .top .nm{flex:1;min-width:0}
+  .ptag{flex:none;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:none;letter-spacing:0;font-size:11px;padding:3px 8px}
+  .thumbw{position:relative;flex:none}
+  .chk{display:none;position:absolute;left:-6px;top:-6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,20,60,.35);
+    color:#fff;font-size:14px;font-weight:900;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .file.selmode .chk{display:flex}
+  .file.selmode .acts{display:none}
+  .file.picked{border-color:var(--sky);background:rgba(41,168,220,.06)}
+  .file.picked .chk{background:var(--sky);border-color:var(--sky);color:var(--navy)}
+  #selBar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+    box-shadow:0 -8px 24px -12px rgba(0,20,60,.35);padding:10px 14px calc(12px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+  #selBar .selrow{display:flex;gap:8px;align-items:center;max-width:560px;margin:0 auto;width:100%}
+  #selBar .selrow b{flex:1;color:var(--navy)}
+  body.selecting nav.tabs{display:none}
+  body.selecting main{padding-bottom:190px}
+  /* preview + viewer */
+  .pv{position:relative;border:0;padding:0;background:none;cursor:zoom-in;flex:none}
+  .pv img{display:block}
+  .pv span{position:absolute;left:6px;right:6px;bottom:6px;background:rgba(0,20,60,.78);color:#fff;font-size:11px;font-weight:700;border-radius:100px;padding:3px 6px;text-align:center}
+  .viewer{position:fixed;inset:0;z-index:70;background:#0B1830;display:flex;flex-direction:column;animation:fade .15s}
+  .vbar{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));color:#C9D6E8;font-size:13px;font-weight:700}
+  .vb{width:42px;height:42px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;font-weight:700;cursor:pointer}
+  .vscroll{flex:1;overflow:auto;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+  .vpages{width:100%;padding:8px}
+  .vpages img{display:block;width:100%;height:auto;background:#fff;margin:0 auto 10px;border-radius:4px}
+  .vhint{text-align:center;color:#8FA0B3;font-size:12px;padding:8px 0 calc(10px + env(safe-area-inset-bottom))}
+
+  /* Bottom nav */
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:20;
+    padding-bottom:env(safe-area-inset-bottom)}
+  nav.tabs button{flex:1;border:0;background:none;padding:9px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;
+    font-size:11px;font-weight:700;color:#8FA0B3;cursor:pointer}
+  nav.tabs button svg{width:22px;height:22px}
+  nav.tabs button.on{color:var(--navy)}
+  nav.tabs button.scan{color:var(--navy)}
+  nav.tabs button.scan span.b{width:46px;height:46px;margin-top:-22px;border-radius:50%;background:var(--sky);color:var(--navy);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px -6px rgba(27,127,171,.7);border:4px solid #fff}
+
+  /* Modal + toast */
+  .ov{position:fixed;inset:0;background:rgba(0,20,60,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;animation:fade .15s}
+  .sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+  .sheet h3{margin:0 0 6px;color:var(--navy);font-size:18px}
+  .sheet p{margin:0 0 14px;color:var(--muted);font-size:14px;line-height:1.5}
+  .sheet .opts{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;max-height:45vh;overflow:auto}
+  .sheet .opt{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:12px;cursor:pointer;font-weight:600}
+  .sheet .opt.on{border-color:var(--sky);background:rgba(41,168,220,.06)}
+  .toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:100px;
+    font-size:13px;font-weight:600;z-index:60;box-shadow:0 8px 24px -8px rgba(0,20,60,.5);max-width:90vw;text-align:center}
+
+  .empty{text-align:center;padding:30px 16px;color:var(--muted)}
+  .empty svg{width:42px;height:42px;color:#B7C4D2;margin-bottom:8px}
+  .kv{display:flex;justify-content:space-between;font-size:13px;padding:6px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border:0}
+  .kv b{color:var(--navy)}
+
+  /* ================= Dark theme ================= */
+  :root{ --ink:#E6EEF8; --muted:#8597B2; --line:#1B2A48; --paper:#0C1734; --bg:#040A1C; --field:#0A132B; --raise:#13224C; }
+  body{background:var(--bg);color:var(--ink);color-scheme:dark}
+  header.top{background:rgba(4,10,28,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .hero{background:linear-gradient(160deg,#0E1F4A 0%,#071030 100%);border:1px solid #1C2D57}
+  .hero::after{background:radial-gradient(circle,rgba(41,168,220,.28),transparent 70%)}
+  .hero::before{background:radial-gradient(circle,rgba(120,90,255,.14),transparent 70%)}
+  .card{background:var(--paper);border-color:var(--line);box-shadow:none}
+  .card h3{color:#fff;display:flex;align-items:center}
+  .muted{color:var(--muted)}
+  .btn{background:var(--raise);color:#fff;border:1px solid #22356A}
+  .btn.ghost{background:transparent;border:1.5px solid #22335C;color:var(--ink)}
+  .btn.ghostw{background:rgba(255,255,255,.05);border:1.5px solid rgba(127,203,235,.28);color:#fff}
+  .btn.sky{background:var(--sky);color:#03122E;border-color:transparent}
+  .btn.gold{background:var(--gold);color:#1A1203;border-color:transparent}
+  .btn.wa{background:#25D366;color:#052E17;border-color:transparent}
+  .btn.danger{background:#B3392A;color:#fff;border-color:transparent}
+  .tag{color:#7FCBEB;background:rgba(41,168,220,.10);border-color:rgba(41,168,220,.25)}
+  .tag.gold{color:#E6C77E;background:rgba(220,180,90,.10);border-color:rgba(220,180,90,.32)}
+  .item{background:var(--paper);border-color:var(--line)}
+  .item .t b,.file .nm,#selBar .selrow b,.sheet h3,.kv b{color:#fff}
+  .item .ic{background:rgba(41,168,220,.12);color:#7FCBEB}
+  .item .ic.gold{background:rgba(220,180,90,.12);color:#E6C77E}
+  .chev{color:#4F6280}
+  .file{background:var(--paper);border-color:var(--line)}
+  .file img,.preview img{border-color:#2A3B63}
+  .file.picked{border-color:var(--sky);background:rgba(41,168,220,.08)}
+  .file.picked .chk{color:#03122E}
+  .inp{background:var(--field);color:var(--ink);border-color:var(--line);color-scheme:dark}
+  .inp::placeholder{color:#4F6280}
+  .inp:focus{border-color:var(--sky)}
+  .inp.sug{border-color:rgba(220,180,90,.75);background:rgba(220,180,90,.07)}
+  .seg{background:var(--field);border:1px solid var(--line)}
+  .seg button{color:var(--muted)}
+  .seg button.on{background:var(--raise);color:#fff;box-shadow:0 0 0 1px rgba(41,168,220,.35)}
+  .fname{background:#020611;border:1px solid var(--line)}
+  .status{background:rgba(41,168,220,.08);border-color:rgba(41,168,220,.25);color:#7FCBEB}
+  .status.warn{background:rgba(220,180,90,.08);border-color:rgba(220,180,90,.3);color:#E6C77E}
+  .status.err{background:rgba(226,93,72,.10);border-color:rgba(226,93,72,.3);color:#F08B78}
+  .cropwrap{background:#020611;border:1px solid var(--line)}
+  .pg{background:var(--paper);border-color:var(--line)}
+  .pg .no{background:#020611}
+  .pg.add{color:#7FCBEB;border-color:rgba(41,168,220,.4);background:rgba(41,168,220,.05)}
+  .bigcam{background:radial-gradient(circle at 35% 30%,#5CC6F0,#1E93C8);color:#03122E;border-color:rgba(255,255,255,.1);
+    box-shadow:0 0 0 10px rgba(41,168,220,.10),0 0 46px -6px rgba(41,168,220,.75)}
+  nav.tabs{background:rgba(4,10,28,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-top-color:var(--line)}
+  nav.tabs button{color:#5A6C8A}
+  nav.tabs button.on,nav.tabs button.scan{color:#fff}
+  nav.tabs button.scan span.b{color:#03122E;border-color:#040A1C;box-shadow:0 0 22px -4px rgba(41,168,220,.8)}
+  .ov{background:rgba(0,4,14,.72)}
+  .sheet{background:#0C1734;border:1px solid var(--line);border-bottom:0}
+  .sheet .opt{border-color:var(--line)}
+  .sheet .opt.on{border-color:var(--sky);background:rgba(41,168,220,.1)}
+  #selBar{background:#0C1734;border-top-color:var(--line)}
+  .toast{background:#13224C;border:1px solid #22356A}
+  .empty svg{color:#2F4168}
+  .done-ic{background:rgba(37,211,102,.1);color:#4ADE80}
+  .viewer{background:#020611}
+  .kv{border-bottom-color:var(--line)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <button class="back hidden" id="backBtn" aria-label="Back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+  </button>
+  <h1 id="title">Slip Happens</h1>
+  <span class="who hidden" id="who"></span>
+</header>
+
+<main>
+
+  <!-- SETUP -->
+  <section class="screen" id="s-setup">
+    <div class="hero">
+      <div class="kicker"><i></i>Welcome</div>
+      <h2>Slip Happens</h2>
+      <p>Scan slips, receipts and invoices into small, neatly named A4 PDFs, filed by project. Set up this phone once.</p>
+    </div>
+    <div class="card">
+      <label class="f"><span>Your initials</span>
+        <input class="inp" id="setupInit" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="e.g. JHC">
+      </label>
+      <label class="f"><span>Usual currency</span>
+        <input class="inp" id="setupCur" maxlength="3" autocapitalize="characters" list="curList" value="ZAR">
+      </label>
+      <p class="muted" style="margin:0 0 14px">Your initials go at the end of every file name. You can change them later in Settings.</p>
+      <button class="btn block" id="setupGo">Start scanning</button>
+    </div>
+  </section>
+
+  <!-- HOME -->
+  <section class="screen" id="s-home">
+    <div class="hero">
+      <h2 style="text-align:center;margin-top:0">Scan a slip</h2>
+      <p style="text-align:center">Receipts, slips and invoices become small, neatly named A4 PDFs.</p>
+      <div class="camzone">
+        <button class="bigcam" data-act="camera" aria-label="Take photo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+          Take photo
+        </button>
+        <button class="btn ghostw uplink" data-act="gallery">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+          Upload a photo or PDF
+        </button>
+      </div>
+    </div>
+    <div id="installBox"></div>
+    <div id="storageWarn"></div>
+    <div class="sec"><h4>Recent</h4><div class="rowb" style="gap:6px"><button class="btn ghost sm" data-sel="1">Select</button><button class="btn ghost sm" data-go="files">All folders</button></div></div>
+    <div class="list" id="recent"></div>
+  </section>
+
+  <!-- CROP -->
+  <section class="screen" id="s-crop">
+    <p class="muted" style="margin:0 0 10px">Drag the four corners onto the edges of the slip.</p>
+    <div class="cropwrap" id="cropWrap"><canvas id="cropCanvas"></canvas></div>
+    <div class="toolbar">
+      <button class="btn ghost sm" id="rotBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Rotate</button>
+      <button class="btn ghost sm" id="autoBtn">Auto edges</button>
+      <button class="btn ghost sm" id="fullBtn">Whole photo</button>
+    </div>
+    <div class="seg" id="modeSeg" style="margin-bottom:14px">
+      <button data-mode="scan" class="on">Clean scan</button>
+      <button data-mode="color">Colour</button>
+    </div>
+    <button class="btn block" id="cropDone">Use this page</button>
+  </section>
+
+  <!-- PAGES -->
+  <section class="screen" id="s-pages">
+    <p class="muted" style="margin:0 0 12px">Multi-page invoice? Add more pages. Tap a page to adjust it.</p>
+    <div class="pages" id="pageGrid"></div>
+    <div style="height:16px"></div>
+    <button class="btn block" id="pagesNext">Continue</button>
+  </section>
+
+  <!-- DETAILS -->
+  <section class="screen" id="s-details">
+    <div class="preview" id="detPreview"></div>
+    <div id="aiStatus"></div>
+    <div class="card">
+      <label class="f" id="fl-date"><span>Date <i class="ai-dot"></i></span>
+        <input class="inp" type="date" id="fDate">
+      </label>
+      <div class="two">
+        <label class="f" id="fl-cur"><span>Currency <i class="ai-dot"></i></span>
+          <input class="inp" id="fCur" maxlength="3" autocapitalize="characters" autocomplete="off" list="curList">
+        </label>
+        <label class="f" id="fl-amt"><span>Amount <i class="ai-dot"></i></span>
+          <input class="inp" id="fAmt" inputmode="decimal" autocomplete="off" placeholder="0.00">
+        </label>
+      </div>
+      <label class="f" id="fl-sup"><span>Supplier <i class="ai-dot"></i></span>
+        <input class="inp" id="fSup" autocomplete="off" placeholder="e.g. Hertz">
+      </label>
+      <div class="two">
+        <label class="f"><span>Initials</span>
+          <input class="inp" id="fInit" maxlength="5" autocapitalize="characters" autocomplete="off">
+        </label>
+        <label class="f"><span>Save to</span>
+          <button class="inp" id="fFolder" style="text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center">
+            <span id="fFolderName">General</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </label>
+      </div>
+      <label class="f" style="margin-bottom:6px"><span>File name</span></label>
+      <div class="fname" id="fName"></div>
+      <p class="muted" id="sugNote" style="margin:10px 0 0"></p>
+    </div>
+    <button class="btn block gold" id="saveBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      Confirm &amp; save PDF
+    </button>
+  </section>
+
+  <!-- DONE -->
+  <section class="screen" id="s-done">
+    <div class="card center">
+      <div class="done-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></div>
+      <h3 id="doneName" style="word-break:break-all"></h3>
+      <p class="muted" id="doneMeta" style="margin:6px 0 0"></p>
+    </div>
+    <div class="stack">
+      <button class="btn wa block" id="doneWa">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>
+        Send via WhatsApp
+      </button>
+      <button class="btn block" id="doneDl">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>
+        Download PDF
+      </button>
+      <div class="rowb">
+        <button class="btn ghost grow" id="doneFolder">Open folder</button>
+        <button class="btn sky grow" data-act="camera">Scan another</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILES -->
+  <section class="screen" id="s-files">
+    <div class="sec" style="margin-top:4px"><h4>Folders</h4>
+      <button class="btn ghost sm" id="newProj">+ New project</button></div>
+    <div class="list" id="folderList"></div>
+  </section>
+
+  <!-- FOLDER -->
+  <section class="screen" id="s-folder">
+    <div class="sec" style="margin-top:4px"><h4 id="folderInfo"></h4>
+      <div class="rowb" style="gap:6px"><button class="btn ghost sm" data-sel="1">Select</button><button class="btn ghost sm" id="folderMenu">Options</button></div></div>
+    <div class="list" id="fileList"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="s-settings">
+    <div class="card">
+      <h3>This phone</h3>
+      <p class="muted" style="margin:0 0 12px">Set once per phone. Used at the end of every file name.</p>
+      <div class="two">
+        <label class="f"><span>Initials</span><input class="inp" id="sInit" maxlength="5" autocapitalize="characters" autocomplete="off"></label>
+        <label class="f"><span>Usual currency</span><input class="inp" id="sCur" maxlength="3" autocapitalize="characters" list="curList"></label>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Our company name</h3>
+      <p class="muted" style="margin:0 0 12px">Names the reader should never pick as the supplier (your own company appears on invoices addressed to you). Separate with commas.</p>
+      <input class="inp" id="sIgnore" autocomplete="off" placeholder="e.g. ACMS">
+    </div>
+    <div class="card">
+      <h3>PDF size</h3>
+      <p class="muted" style="margin:0 0 12px"><b>Smallest</b> saves crisp black-and-white pages, usually 10–30 KB each. <b>Greyscale</b> keeps soft tones such as stamps, pencil and photos, at about 50–100 KB a page. Colour mode on a page always keeps colour.</p>
+      <div class="seg" id="qSeg">
+        <button data-q="small">Smallest</button>
+        <button data-q="sharp">Greyscale</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>AI reading <span class="tag gold" style="margin-left:6px">Most accurate</span></h3>
+      <p class="muted" style="margin:0 0 12px">Reads logos, handwritten tips and handwritten totals. Paste a Claude API key (from console.anthropic.com). Each slip costs well under R1. The key stays on this phone only. Leave it empty to use the free reader on the phone.</p>
+      <input class="inp" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="margin-bottom:10px">
+      <div class="rowb"><button class="btn sm" id="sKeySave">Save key</button><button class="btn ghost sm" id="sKeyDel">Remove</button><span class="muted grow" id="sKeyState" style="align-self:center;text-align:right"></span></div>
+    </div>
+    <div class="card">
+      <h3>Read slips automatically</h3>
+      <p class="muted" style="margin:0 0 12px">The app reads the date, currency, amount and supplier on the phone itself and fills them in for you to check. Nothing is sent anywhere.</p>
+      <div class="seg" id="aiSeg">
+        <button data-ai="1">On</button>
+        <button data-ai="0">Off (type it myself)</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Storage</h3>
+      <div id="storeInfo" class="muted"></div>
+    </div>
+  </section>
+
+</main>
+
+<nav class="tabs" id="tabs">
+  <button data-go="home" class="on">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Home</button>
+  <button class="scan" data-act="camera"><span class="b">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Scan</button>
+  <button data-go="files">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Folders</button>
+  <button data-go="settings">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</button>
+</nav>
+
+<input type="file" accept="image/*" capture="environment" id="camIn" class="hidden">
+<input type="file" accept="image/*,application/pdf,.pdf" multiple id="galIn" class="hidden">
+
+<datalist id="curList">
+  <option value="ZAR">South African rand</option><option value="USD">US dollar</option><option value="EUR">Euro</option>
+  <option value="GBP">British pound</option><option value="KES">Kenyan shilling</option><option value="UGX">Ugandan shilling</option>
+  <option value="RWF">Rwandan franc</option><option value="TZS">Tanzanian shilling</option><option value="NGN">Nigerian naira</option>
+  <option value="GHS">Ghanaian cedi</option><option value="ZMW">Zambian kwacha</option><option value="MWK">Malawian kwacha</option>
+  <option value="MZN">Mozambican metical</option><option value="BWP">Botswana pula</option><option value="NAD">Namibian dollar</option>
+  <option value="ETB">Ethiopian birr</option><option value="EGP">Egyptian pound</option><option value="XOF">West African CFA franc</option>
+  <option value="XAF">Central African CFA franc</option><option value="CDF">Congolese franc</option><option value="ZWG">Zimbabwe gold</option>
+  <option value="MUR">Mauritian rupee</option><option value="MGA">Malagasy ariary</option><option value="AED">UAE dirham</option>
+  <option value="CNY">Chinese yuan</option><option value="INR">Indian rupee</option>
+</datalist>
+
+<script src="lib/pdf.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kb = n => n < 1024*1024 ? Math.max(1, Math.round(n/1024)) + " KB" : (n/1048576).toFixed(1) + " MB";
+const fmtDate = t => new Date(t).toLocaleDateString(undefined, {day:"numeric", month:"short", year:"numeric"});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function toast(msg, ms=2400){
+  const t = document.createElement("div"); t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+
+function sheet({title, text="", html="", input=null, buttons=[]}){
+  return new Promise(resolve => {
+    const ov = document.createElement("div"); ov.className = "ov";
+    ov.innerHTML = `<div class="sheet"><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}${html}
+      ${input ? `<input class="inp" id="shIn" style="margin-bottom:14px" placeholder="${esc(input.placeholder||"")}" value="${esc(input.value||"")}">` : ""}
+      <div class="stack" id="shBtns"></div></div>`;
+    const done = v => { ov.remove(); resolve(v); };
+    buttons.forEach(b => {
+      const el = document.createElement("button");
+      el.className = "btn block " + (b.cls || "");
+      el.textContent = b.label;
+      el.onclick = () => done(b.value === "__input" ? ($("#shIn", ov).value || "").trim() : b.value);
+      $("#shBtns", ov).appendChild(el);
+    });
+    ov.addEventListener("click", e => { if (e.target === ov) done(null); });
+    ov._done = done;
+    document.body.appendChild(ov);
+    if (input) setTimeout(() => $("#shIn", ov).focus(), 50);
+    if (typeof arguments[0].mount === "function") arguments[0].mount(ov, done);
+  });
+}
+
+/* ---------------- storage (IndexedDB on this phone) ---------------- */
+let db = null, memFiles = [], memKV = {}, storageOK = true;
+function openDB(){
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open("sliphappens", 1);
+      rq.onupgradeneeded = () => {
+        const d = rq.result;
+        if (!d.objectStoreNames.contains("files")) { const s = d.createObjectStore("files", {keyPath:"id", autoIncrement:true}); s.createIndex("folder", "folder"); }
+        if (!d.objectStoreNames.contains("kv")) d.createObjectStore("kv");
+      };
+      rq.onsuccess = () => res(rq.result);
+      rq.onerror = () => res(null);
+      setTimeout(() => res(null), 4000);
+    } catch { res(null); }
+  });
+}
+const tx = (store, mode, fn) => new Promise((res, rej) => {
+  const t = db.transaction(store, mode); const s = t.objectStore(store); let out;
+  Promise.resolve(fn(s)).then(v => out = v);
+  t.oncomplete = () => res(out); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+});
+const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+
+async function kvGet(k, def){
+  if (!db) return k in memKV ? memKV[k] : def;
+  try { const v = await tx("kv", "readonly", s => rq(s.get(k))); return v === undefined ? def : v; } catch { return def; }
+}
+async function kvSet(k, v){
+  memKV[k] = v; if (!db) return;
+  try { await tx("kv", "readwrite", s => { s.put(v, k); }); } catch {}
+}
+async function allFiles(){
+  if (!db) return memFiles.slice();
+  try { return await tx("files", "readonly", s => rq(s.getAll())); } catch { return []; }
+}
+async function putFile(f){
+  if (!db) { if (!f.id) f.id = Date.now() + Math.random(); memFiles = memFiles.filter(x => x.id !== f.id); memFiles.push(f); return f.id; }
+  return tx("files", "readwrite", s => rq(s.put(f)));
+}
+async function getFile(id){
+  if (!db) return memFiles.find(x => x.id === id);
+  return tx("files", "readonly", s => rq(s.get(id)));
+}
+async function delFile(id){
+  if (!db) { memFiles = memFiles.filter(x => x.id !== id); return; }
+  return tx("files", "readwrite", s => { s.delete(id); });
+}
+
+/* ---------------- state ---------------- */
+const S = {
+  initials: "", currency: "ZAR", quality: "small", ai: true, projects: [],
+  pages: [],          // {src: canvas, quad:[[x,y]x4], mode, out: canvas, thumb: dataURL}
+  editIdx: -1,        // page being cropped
+  folder: "General",
+  sug: {}, touched: {},
+  lastSaved: null, openFolder: "General",
+  aiCtl: null,
+};
+const GENERAL = "General";
+
+/* ---------------- navigation ---------------- */
+const titles = {setup:"Slip Happens", home:"Slip Happens", crop:"Adjust page", pages:"Pages", details:"Check details",
+  done:"Saved", files:"Folders", folder:"Folder", settings:"Settings"};
+const backTo = {crop:"pages", pages:"home", details:"pages", done:"home", folder:"files", files:"home", settings:"home"};
+let cur = "home";
+function go(name, opts={}){
+  if (name === "crop" && opts.fromNew && S.pages.length === 0) backTo.crop = "home"; else backTo.crop = "pages";
+  if (SEL.on && name !== cur) { SEL.on = false; SEL.ids.clear(); renderSelBar(); }
+  cur = name;
+  $$(".screen").forEach(s => s.classList.toggle("on", s.id === "s-" + name));
+  $("#title").textContent = name === "folder" ? S.openFolder : titles[name];
+  $("#backBtn").classList.toggle("hidden", !backTo[name] || name === "home");
+  $$("#tabs [data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === name || (name === "folder" && b.dataset.go === "files")));
+  $("#tabs").classList.toggle("hidden", ["setup","crop"].includes(name));
+  $("#who").textContent = S.initials; $("#who").classList.toggle("hidden", !S.initials || name === "setup");
+  window.scrollTo(0, 0);
+  if (name === "home") renderHome();
+  if (name === "files") renderFolders();
+  if (name === "folder") renderFolder();
+  if (name === "settings") renderSettings();
+  if (name === "crop") requestAnimationFrame(layoutCrop);
+}
+$("#backBtn").onclick = () => {
+  if (cur === "details") S.aiCtl = null;
+  if (cur === "crop") {
+    const p = curPage(); if (p && p.isNew) S.pages.splice(S.editIdx, 1);
+    S.pages = S.pages.filter(x => x.out);
+    if (S.pages.length) { renderPages(); go("pages"); } else go("home");
+    return;
+  }
+  if (cur === "pages" && S.pages.length) {
+    sheet({title:"Discard this scan?", text:"The pages you've captured will be lost.",
+      buttons:[{label:"Discard", value:1, cls:"danger"},{label:"Keep scanning", value:0, cls:"ghost"}]})
+      .then(v => { if (v) { S.pages = []; go("home"); } });
+    return;
+  }
+  go(backTo[cur] || "home");
+};
+document.addEventListener("click", e => {
+  const sb = e.target.closest("[data-sel]"); if (sb) { SEL.on ? endSel() : startSel(); return; }
+  const g = e.target.closest("[data-go]"); if (g) { go(g.dataset.go); return; }
+  const a = e.target.closest("[data-act]"); if (a) {
+    if (a.dataset.act === "camera") startScan("camera");
+    if (a.dataset.act === "gallery") startScan("gallery");
+  }
+});
+
+/* ---------------- capture ---------------- */
+let addingPage = false;
+function startScan(kind){
+  if (cur !== "pages" && cur !== "crop") { S.pages = []; addingPage = false; }
+  const inp = kind === "camera" ? $("#camIn") : $("#galIn");
+  inp.value = ""; inp.click();
+}
+async function onPicked(files){
+  if (!files || !files.length) return;
+  const list = [...files];
+  const pdfs = list.filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name));
+  if (pdfs.length) {
+    const busy = toastBusy("Opening PDF…");
+    for (const f of pdfs) {
+      try {
+        const {pages, text} = await loadPdf(f);
+        const scanned = text.replace(/\s/g, "").length < 20;
+        pages.forEach((src, i) => {
+          const page = {src, quad: scanned ? detectQuad(src) : defaultQuad(src, 0), mode: "scan", text: i === 0 ? text : ""};
+          page.out = processPage(page); page.thumb = thumbOf(page.out);
+          S.pages.push(page);
+        });
+      } catch (e) { toast("Couldn't open that PDF"); }
+    }
+    busy();
+    const imgs = list.filter(f => !pdfs.includes(f));
+    if (!imgs.length) { renderPages(); if (S.pages.length) go("pages"); return; }
+    list.length = 0; list.push(...imgs);
+  }
+  for (let i = 0; i < list.length; i++) {
+    let src;
+    try { src = await loadImage(list[i]); } catch { toast("Couldn't open that photo"); continue; }
+    const page = {src, quad: detectQuad(src), mode: "scan"};
+    if (list.length === 1) {
+      S.pages.push(page); S.editIdx = S.pages.length - 1; page.isNew = true;
+      go("crop", {fromNew:true}); return;
+    }
+    // several photos from the gallery: auto-process each, review on Pages
+    page.out = processPage(page); page.thumb = thumbOf(page.out);
+    S.pages.push(page);
+  }
+  renderPages(); go("pages");
+}
+$("#camIn").onchange = e => onPicked(e.target.files);
+$("#galIn").onchange = e => onPicked(e.target.files);
+
+function toastBusy(msg){
+  const t = document.createElement("div"); t.className = "toast"; t.innerHTML = `<span style="display:inline-flex;gap:8px;align-items:center"><span class="spin"></span>${esc(msg)}</span>`;
+  document.body.appendChild(t); return () => t.remove();
+}
+// Render each PDF page to an image (about 150 dpi) and grab any text layer
+async function loadPdf(file){
+  const lib = window.pdfjsLib; if (!lib) throw new Error("pdf.js missing");
+  lib.GlobalWorkerOptions.workerSrc = "lib/pdf.worker.min.js";
+  const doc = await lib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+  const pages = []; let text = "";
+  const n = Math.min(doc.numPages, 20);
+  for (let i = 1; i <= n; i++) {
+    const pg = await doc.getPage(i);
+    const v1 = pg.getViewport({scale: 1});
+    const scale = Math.min(2.6, 2000 / Math.max(v1.width, v1.height));
+    const vp = pg.getViewport({scale});
+    const c = document.createElement("canvas"); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+    await pg.render({canvasContext: x, viewport: vp}).promise;
+    pages.push(c);
+    if (i <= 2) {
+      try {
+        const tc = await pg.getTextContent(); let line = "", lastY = null;
+        for (const it of tc.items) { const y = Math.round(it.transform[5]); if (lastY !== null && Math.abs(y - lastY) > 3) { text += line.trim() + "\n"; line = ""; } line += it.str + " "; lastY = y; }
+        text += line.trim() + "\n";
+      } catch {}
+    }
+  }
+  return {pages, text};
+}
+function loadImage(file){
+  return new Promise((res, rej) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const MAX = 2600;
+      const s = Math.min(1, MAX / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high";
+      x.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("decode")); };
+    img.src = url;
+  });
+}
+
+/* ---------------- edge detection ---------------- */
+function defaultQuad(c, inset=0.04){
+  const w = c.width, h = c.height, dx = w*inset, dy = h*inset;
+  return [[dx,dy],[w-dx,dy],[w-dx,h-dy],[dx,h-dy]];
+}
+function detectQuad(c){
+  try {
+    const N = 220, s = N / Math.max(c.width, c.height);
+    const w = Math.max(8, Math.round(c.width*s)), h = Math.max(8, Math.round(c.height*s));
+    const t = document.createElement("canvas"); t.width = w; t.height = h;
+    const x = t.getContext("2d"); x.drawImage(c, 0, 0, w, h);
+    const d = x.getImageData(0, 0, w, h).data;
+    const g = new Float32Array(w*h), hist = new Array(256).fill(0);
+    for (let i = 0; i < w*h; i++) {
+      const r = d[i*4], gg = d[i*4+1], b = d[i*4+2];
+      const mx = Math.max(r,gg,b), mn = Math.min(r,gg,b);
+      // paper = bright and low saturation
+      const v = 0.299*r + 0.587*gg + 0.114*b - 0.6*(mx - mn);
+      const q = Math.max(0, Math.min(255, Math.round(v)));
+      g[i] = q; hist[q]++;
+    }
+    // Otsu threshold
+    let sum = 0; for (let i = 0; i < 256; i++) sum += i*hist[i];
+    let sB = 0, wB = 0, best = 0, th = 160; const tot = w*h;
+    for (let i = 0; i < 256; i++) {
+      wB += hist[i]; if (!wB) continue; const wF = tot - wB; if (!wF) break;
+      sB += i*hist[i]; const mB = sB/wB, mF = (sum - sB)/wF, between = wB*wF*(mB-mF)*(mB-mF);
+      if (between > best) { best = between; th = i; }
+    }
+    const m = new Uint8Array(w*h); for (let i = 0; i < w*h; i++) m[i] = g[i] > th ? 1 : 0;
+    // largest connected bright region
+    const lab = new Int32Array(w*h); let bestL = 0, bestN = 0, L = 0; const st = new Int32Array(w*h);
+    for (let i = 0; i < w*h; i++) {
+      if (!m[i] || lab[i]) continue; L++; let sp = 0, n = 0; st[sp++] = i; lab[i] = L;
+      while (sp) { const p = st[--sp]; n++; const px = p % w, py = (p / w) | 0;
+        if (px > 0 && m[p-1] && !lab[p-1]) { lab[p-1] = L; st[sp++] = p-1; }
+        if (px < w-1 && m[p+1] && !lab[p+1]) { lab[p+1] = L; st[sp++] = p+1; }
+        if (py > 0 && m[p-w] && !lab[p-w]) { lab[p-w] = L; st[sp++] = p-w; }
+        if (py < h-1 && m[p+w] && !lab[p+w]) { lab[p+w] = L; st[sp++] = p+w; } }
+      if (n > bestN) { bestN = n; bestL = L; }
+    }
+    const frac = bestN / (w*h);
+    if (frac < 0.06) return defaultQuad(c);
+    let tl=[0,0,1e9], tr=[0,0,-1e9], br=[0,0,-1e9], bl=[0,0,1e9], touches = 0;
+    for (let y = 0; y < h; y++) for (let xx = 0; xx < w; xx++) {
+      if (lab[y*w+xx] !== bestL) continue;
+      const a = xx + y, b = xx - y;
+      if (a < tl[2]) tl = [xx,y,a]; if (a > br[2]) br = [xx,y,a];
+      if (b > tr[2]) tr = [xx,y,b]; if (b < bl[2]) bl = [xx,y,b];
+      if (xx === 0 || y === 0 || xx === w-1 || y === h-1) touches++;
+    }
+    // region fills the frame -> paper is the whole photo
+    if (frac > 0.9 || touches > (w+h)*1.2) return defaultQuad(c, 0.015);
+    const k = 1/s, pad = -1.2; // pull corners slightly inside the paper edge
+    const q = [[tl[0]-pad, tl[1]-pad],[tr[0]+pad, tr[1]-pad],[br[0]+pad, br[1]+pad],[bl[0]-pad, bl[1]+pad]]
+      .map(([px,py]) => [Math.max(0, Math.min(c.width, px*k)), Math.max(0, Math.min(c.height, py*k))]);
+    // sanity: area of quad must be reasonable
+    const area = Math.abs(polyArea(q)) / (c.width*c.height);
+    if (area < 0.05) return defaultQuad(c);
+    return q;
+  } catch { return defaultQuad(c); }
+}
+function polyArea(q){ let a = 0; for (let i = 0; i < 4; i++) { const [x1,y1] = q[i], [x2,y2] = q[(i+1)%4]; a += x1*y2 - x2*y1; } return a/2; }
+
+/* ---------------- crop UI ---------------- */
+const cc = $("#cropCanvas"); let cview = null, dragI = -1;
+function curPage(){ return S.pages[S.editIdx]; }
+function layoutCrop(){
+  const p = curPage(); if (!p) return;
+  const wrap = $("#cropWrap"); const W = wrap.clientWidth;
+  const maxH = Math.max(260, window.innerHeight - 290);
+  const s = Math.min(W / p.src.width, maxH / p.src.height);
+  const cw = Math.round(p.src.width * s), ch = Math.round(p.src.height * s);
+  const dpr = window.devicePixelRatio || 1;
+  cc.style.width = W + "px"; cc.style.height = ch + "px";
+  cc.width = Math.round(W*dpr); cc.height = Math.round(ch*dpr);
+  cview = {s, ox: (W - cw)/2, oy: 0, dpr, W, H: ch};
+  $$("#modeSeg button").forEach(b => b.classList.toggle("on", b.dataset.mode === p.mode));
+  drawCrop();
+}
+function drawCrop(){
+  const p = curPage(); if (!p || !cview) return;
+  const {s, ox, oy, dpr, W, H} = cview; const x = cc.getContext("2d");
+  x.setTransform(dpr,0,0,dpr,0,0); x.clearRect(0,0,W,H);
+  x.drawImage(p.src, ox, oy, p.src.width*s, p.src.height*s);
+  const pts = p.quad.map(([a,b]) => [ox + a*s, oy + b*s]);
+  // dim outside
+  x.save(); x.fillStyle = "rgba(0,20,60,.55)"; x.beginPath(); x.rect(0,0,W,H);
+  x.moveTo(pts[0][0],pts[0][1]); for (let i = 3; i >= 1; i--) x.lineTo(pts[i][0],pts[i][1]); x.closePath(); x.fill("evenodd"); x.restore();
+  x.strokeStyle = "#29A8DC"; x.lineWidth = 2.5; x.beginPath(); pts.forEach((q,i) => i ? x.lineTo(q[0],q[1]) : x.moveTo(q[0],q[1])); x.closePath(); x.stroke();
+  pts.forEach((q, i) => {
+    x.beginPath(); x.arc(q[0], q[1], dragI === i ? 15 : 12, 0, Math.PI*2);
+    x.fillStyle = "rgba(41,168,220,.25)"; x.fill(); x.lineWidth = 3; x.strokeStyle = "#fff"; x.stroke();
+    x.beginPath(); x.arc(q[0], q[1], 4, 0, Math.PI*2); x.fillStyle = "#DCB45A"; x.fill();
+  });
+  // magnifier while dragging
+  if (dragI >= 0) {
+    const [qx, qy] = p.quad[dragI]; const R = 52, Z = 2.2 / s * s; const mx = qx < p.src.width/2 ? W - R - 10 : R + 10, my = R + 10;
+    x.save(); x.beginPath(); x.arc(mx, my, R, 0, Math.PI*2); x.clip();
+    const srcR = R / (s*2.2);
+    x.drawImage(p.src, qx - srcR, qy - srcR, srcR*2, srcR*2, mx - R, my - R, R*2, R*2);
+    x.restore();
+    x.beginPath(); x.arc(mx, my, R, 0, Math.PI*2); x.lineWidth = 3; x.strokeStyle = "#fff"; x.stroke();
+    x.beginPath(); x.moveTo(mx-9,my); x.lineTo(mx+9,my); x.moveTo(mx,my-9); x.lineTo(mx,my+9); x.strokeStyle = "#DCB45A"; x.lineWidth = 2; x.stroke();
+    void Z;
+  }
+}
+function cropPt(e){ const r = cc.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cc.addEventListener("pointerdown", e => {
+  const p = curPage(); if (!p || !cview) return;
+  const [mx, my] = cropPt(e); let bi = -1, bd = 1e9;
+  p.quad.forEach(([a,b], i) => { const d = Math.hypot(cview.ox + a*cview.s - mx, cview.oy + b*cview.s - my); if (d < bd) { bd = d; bi = i; } });
+  if (bd < 48) { dragI = bi; cc.setPointerCapture(e.pointerId); e.preventDefault(); drawCrop(); }
+});
+cc.addEventListener("pointermove", e => {
+  if (dragI < 0) return; const p = curPage(); const [mx, my] = cropPt(e);
+  p.quad[dragI] = [Math.max(0, Math.min(p.src.width, (mx - cview.ox)/cview.s)), Math.max(0, Math.min(p.src.height, (my - cview.oy)/cview.s))];
+  drawCrop(); e.preventDefault();
+});
+const endDrag = () => { if (dragI >= 0) { dragI = -1; drawCrop(); } };
+cc.addEventListener("pointerup", endDrag); cc.addEventListener("pointercancel", endDrag);
+window.addEventListener("resize", () => { if (cur === "crop") layoutCrop(); });
+
+$("#rotBtn").onclick = () => {
+  const p = curPage(); const c = document.createElement("canvas");
+  c.width = p.src.height; c.height = p.src.width; const x = c.getContext("2d");
+  x.translate(c.width, 0); x.rotate(Math.PI/2); x.drawImage(p.src, 0, 0);
+  p.quad = p.quad.map(([a,b]) => [p.src.height - b, a]);
+  // keep TL/TR/BR/BL order after rotation
+  p.quad = [p.quad[3], p.quad[0], p.quad[1], p.quad[2]];
+  p.src = c; layoutCrop();
+};
+$("#autoBtn").onclick = () => { const p = curPage(); p.quad = detectQuad(p.src); drawCrop(); };
+$("#fullBtn").onclick = () => { const p = curPage(); p.quad = defaultQuad(p.src, 0); drawCrop(); };
+$$("#modeSeg button").forEach(b => b.onclick = () => { curPage().mode = b.dataset.mode; $$("#modeSeg button").forEach(x => x.classList.toggle("on", x === b)); });
+$("#cropDone").onclick = async () => {
+  const p = curPage(); const btn = $("#cropDone"); btn.disabled = true; btn.textContent = "Cleaning up…";
+  await sleep(30);
+  try { p.out = processPage(p); p.thumb = thumbOf(p.out); delete p.isNew; }
+  catch (e) { toast("Couldn't process that page"); }
+  btn.disabled = false; btn.textContent = "Use this page";
+  renderPages(); go("pages");
+};
+
+/* ---------------- image processing ---------------- */
+function solve(A, b){ // gaussian elimination, n x n
+  const n = b.length;
+  for (let i = 0; i < n; i++) {
+    let mx = i; for (let r = i+1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[mx][i])) mx = r;
+    [A[i], A[mx]] = [A[mx], A[i]]; [b[i], b[mx]] = [b[mx], b[i]];
+    for (let r = i+1; r < n; r++) { const f = A[r][i] / A[i][i]; for (let c = i; c < n; c++) A[r][c] -= f*A[i][c]; b[r] -= f*b[i]; }
+  }
+  const x = new Array(n);
+  for (let i = n-1; i >= 0; i--) { let s = b[i]; for (let c = i+1; c < n; c++) s -= A[i][c]*x[c]; x[i] = s / A[i][i]; }
+  return x;
+}
+function homography(from, to){ // maps from[i] -> to[i]
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = from[i], [u, v] = to[i];
+    A.push([x, y, 1, 0, 0, 0, -u*x, -u*y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v*x, -v*y]); b.push(v);
+  }
+  return solve(A, b);
+}
+const dist = (a, b) => Math.hypot(a[0]-b[0], a[1]-b[1]);
+// "small": crisp black & white (1-bit) at ~200 dpi, tiny files.  "sharp": greyscale JPEG keeps soft tones (stamps, photos, pencil).
+function qualityCfg(mode){
+  if (mode === "color") return {cap: 1700, up: 1, q: 0.55, bw: false};
+  return S.quality === "sharp" ? {cap: 2100, up: 1, q: 0.6, bw: false} : {cap: 2300, up: 1.6, q: 0.5, bw: true};
+}
+
+function processPage(p){
+  const q = p.quad;
+  let ow = Math.max(dist(q[0], q[1]), dist(q[3], q[2]));
+  let oh = Math.max(dist(q[0], q[3]), dist(q[1], q[2]));
+  const {cap, up} = qualityCfg(p.mode);
+  const sc = Math.min(up, cap / Math.max(ow, oh));
+  ow = Math.max(40, Math.round(ow*sc)); oh = Math.max(40, Math.round(oh*sc));
+  const H = homography([[0,0],[ow,0],[ow,oh],[0,oh]], q);
+  const sw = p.src.width, sh = p.src.height;
+  const sd = p.src.getContext("2d").getImageData(0, 0, sw, sh).data;
+  const out = document.createElement("canvas"); out.width = ow; out.height = oh;
+  const ox = out.getContext("2d"); const id = ox.createImageData(ow, oh); const od = id.data;
+  const [h0,h1,h2,h3,h4,h5,h6,h7] = H;
+  for (let y = 0; y < oh; y++) {
+    for (let x = 0; x < ow; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      const den = h6*X + h7*Y + 1;
+      let sx = (h0*X + h1*Y + h2)/den - 0.5, sy = (h3*X + h4*Y + h5)/den - 0.5;
+      if (sx < 0) sx = 0; if (sy < 0) sy = 0; if (sx > sw-1.001) sx = sw-1.001; if (sy > sh-1.001) sy = sh-1.001;
+      const x0 = sx | 0, y0 = sy | 0, fx = sx - x0, fy = sy - y0;
+      const i00 = (y0*sw + x0)*4, i10 = i00 + 4, i01 = i00 + sw*4, i11 = i01 + 4;
+      const o = (y*ow + x)*4;
+      for (let c = 0; c < 3; c++) {
+        const top = sd[i00+c] + (sd[i10+c] - sd[i00+c])*fx;
+        const bot = sd[i01+c] + (sd[i11+c] - sd[i01+c])*fx;
+        od[o+c] = top + (bot - top)*fy;
+      }
+      od[o+3] = 255;
+    }
+  }
+  // keep a colour copy for AI reading (handwriting and logos survive better in colour)
+  try {
+    const ws = Math.min(1, 1568 / Math.max(ow, oh));
+    const full = document.createElement("canvas"); full.width = ow; full.height = oh; full.getContext("2d").putImageData(id, 0, 0);
+    const wc = document.createElement("canvas"); wc.width = Math.round(ow*ws); wc.height = Math.round(oh*ws);
+    wc.getContext("2d").drawImage(full, 0, 0, wc.width, wc.height); p.warp = wc;
+  } catch {}
+  if (p.mode === "scan") cleanScan(id, ow, oh); else autoLevels(id);
+  ox.putImageData(id, 0, 0);
+  return out;
+}
+
+// Flatten shadows and lighting, then push paper to white and ink to black
+function cleanScan(id, w, h){
+  const d = id.data, n = w*h, g = new Float32Array(n);
+  for (let i = 0; i < n; i++) g[i] = 0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2];
+  // background estimate: max-filter on a coarse grid (ignores text), then smooth
+  const B = Math.max(8, Math.round(Math.max(w, h) / 40));
+  const gw = Math.ceil(w / B), gh = Math.ceil(h / B); const grid = new Float32Array(gw*gh);
+  for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+    const vals = [];
+    for (let y = gy*B; y < Math.min(h, (gy+1)*B); y += 2) for (let x = gx*B; x < Math.min(w, (gx+1)*B); x += 2) vals.push(g[y*w+x]);
+    vals.sort((a, b) => a - b); grid[gy*gw+gx] = vals[Math.floor(vals.length*0.9)] || 255;
+  }
+  // smooth grid (3x3 max then 3x3 mean) so dense text blocks don't darken the background
+  const tmp = new Float32Array(gw*gh);
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    let m = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x+dx, yy = y+dy; if (xx>=0&&yy>=0&&xx<gw&&yy<gh) m = Math.max(m, grid[yy*gw+xx]); }
+    tmp[y*gw+x] = m;
+  }
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    let s = 0, c = 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const xx = x+dx, yy = y+dy; if (xx>=0&&yy>=0&&xx<gw&&yy<gh) { s += tmp[yy*gw+xx]; c++; } }
+    grid[y*gw+x] = s / c;
+  }
+  const bgAt = (x, y) => { // bilinear on grid centres
+    let fx = x / B - 0.5, fy = y / B - 0.5; if (fx < 0) fx = 0; if (fy < 0) fy = 0; if (fx > gw-1) fx = gw-1; if (fy > gh-1) fy = gh-1;
+    const x0 = Math.floor(fx), y0 = Math.floor(fy), x1 = Math.min(gw-1, x0+1), y1 = Math.min(gh-1, y0+1), ax = fx - x0, ay = fy - y0;
+    const a = grid[y0*gw+x0] + (grid[y0*gw+x1] - grid[y0*gw+x0])*ax, b = grid[y1*gw+x0] + (grid[y1*gw+x1] - grid[y1*gw+x0])*ax;
+    return a + (b - a)*ay;
+  };
+  const lo = 0.42, hi = 0.86; // after normalising: <=lo -> black, >=hi -> white
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = y*w + x; const bg = Math.max(40, bgAt(x, y));
+    let v = g[i] / bg; v = (v - lo) / (hi - lo); if (v < 0) v = 0; if (v > 1) v = 1;
+    v = Math.pow(v, 1.35); // darken mid-tones so faint thermal print stays legible
+    const o = i*4, q = Math.round(v*255); d[o] = d[o+1] = d[o+2] = q;
+  }
+}
+function autoLevels(id){
+  const d = id.data, n = d.length/4, hist = new Uint32Array(256);
+  for (let i = 0; i < n; i++) hist[Math.round(0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2])]++;
+  let lo = 0, hi = 255, acc = 0; for (; lo < 255; lo++) { acc += hist[lo]; if (acc > n*0.01) break; }
+  acc = 0; for (; hi > 0; hi--) { acc += hist[hi]; if (acc > n*0.02) break; }
+  if (hi - lo < 40) return; const k = 255 / (hi - lo);
+  for (let i = 0; i < d.length; i += 4) for (let c = 0; c < 3; c++) d[i+c] = Math.max(0, Math.min(255, (d[i+c] - lo)*k));
+}
+function thumbOf(c, W=240){
+  const s = W / c.width; const t = document.createElement("canvas"); t.width = W; t.height = Math.max(1, Math.round(c.height*s));
+  const x = t.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0,0,t.width,t.height); x.drawImage(c, 0, 0, t.width, t.height);
+  return t.toDataURL("image/jpeg", 0.6);
+}
+const toJpeg = (c, q) => new Promise(r => c.toBlob(b => r(b), "image/jpeg", q));
+
+/* ---------------- pages screen ---------------- */
+function renderPages(){
+  const g = $("#pageGrid"); g.innerHTML = "";
+  S.pages.forEach((p, i) => {
+    if (!p.out) return;
+    const el = document.createElement("div"); el.className = "pg";
+    el.innerHTML = `<img src="${p.thumb}" alt=""><span class="no">${i+1}</span><button class="x" aria-label="Remove page">×</button>`;
+    el.onclick = e => {
+      if (e.target.classList.contains("x")) { S.pages.splice(i, 1); renderPages(); if (!S.pages.length) go("home"); return; }
+      S.editIdx = i; go("crop");
+    };
+    g.appendChild(el);
+  });
+  const add = document.createElement("div"); add.className = "pg add";
+  add.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Add page`;
+  add.onclick = () => sheet({title:"Add a page", buttons:[{label:"Take photo", value:"camera"},{label:"Choose from photos", value:"gallery", cls:"ghost"}]})
+    .then(v => { if (v) { addingPage = true; (v === "camera" ? $("#camIn") : $("#galIn")).value = ""; (v === "camera" ? $("#camIn") : $("#galIn")).click(); } });
+  g.appendChild(add);
+  // drop unfinished pages (crop abandoned)
+  S.pages = S.pages.filter(p => p.out);
+}
+$("#pagesNext").onclick = () => { if (!S.pages.length) return; openDetails(); };
+
+/* ---------------- details ---------------- */
+const F = {date: $("#fDate"), cur: $("#fCur"), amt: $("#fAmt"), sup: $("#fSup"), init: $("#fInit")};
+const sugMap = {date:"fl-date", cur:"fl-cur", amt:"fl-amt", sup:"fl-sup"};
+function setSug(k, on){ $("#" + sugMap[k]).classList.toggle("sug-on", on); F[k].classList.toggle("sug", on); }
+Object.entries(F).forEach(([k, el]) => el.addEventListener("input", () => { S.touched[k] = true; if (sugMap[k]) setSug(k, false); updateName(); }));
+
+function todayISO(){ const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); }
+function cleanAmount(v){
+  let s = String(v ?? "").replace(/[^\d.,-]/g, "");
+  // treat "1.500,50" and "1,500.50" sensibly
+  const lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+  if (lc > ld && s.length - lc - 1 <= 2) s = s.replace(/\./g, "").replace(",", ".");
+  s = s.replace(/,/g, "");
+  const n = parseFloat(s); if (!isFinite(n)) return "";
+  const r = Math.round(Math.abs(n)*100)/100;
+  return Number.isInteger(r) ? String(r) : r.toFixed(2);
+}
+function cleanSupplier(v){ return String(v || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 40); }
+function cleanInit(v){ return String(v || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5); }
+function cleanCur(v){ return String(v || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3); }
+function buildName(){
+  const d = F.date.value ? F.date.value.slice(2).replace(/-/g, "") : "";
+  const parts = [d || "YYMMDD", cleanCur(F.cur.value) || "CUR", cleanAmount(F.amt.value) || "0", cleanSupplier(F.sup.value) || "Supplier", cleanInit(F.init.value) || "XX"];
+  return {name: parts.join("_") + ".pdf", ok: !!(d && cleanCur(F.cur.value).length === 3 && cleanAmount(F.amt.value) && cleanSupplier(F.sup.value) && cleanInit(F.init.value)), parts};
+}
+function updateName(){
+  const {parts} = buildName();
+  $("#fName").innerHTML = parts.map(esc).join("<em>_</em>") + "<em>.pdf</em>";
+}
+function openDetails(){
+  S.sug = {}; S.touched = {};
+  F.date.value = ""; F.cur.value = S.currency; F.amt.value = ""; F.sup.value = ""; F.init.value = S.initials;
+  Object.keys(sugMap).forEach(k => setSug(k, false));
+  $("#fFolderName").textContent = S.folder;
+  $("#sugNote").textContent = "";
+  $("#detPreview").innerHTML = S.pages.map((p, i) => `<button class="pv" data-i="${i}" aria-label="View page ${i+1} larger"><img src="${p.thumb}" alt=""><span>Tap to enlarge</span></button>`).join("");
+  $$("#detPreview .pv").forEach(b => b.onclick = () => viewPages(+b.dataset.i));
+  updateName(); go("details");
+  readSlip();
+}
+
+/* ---------------- reading the slip, on the phone ---------------- */
+let ocrWorker = null, ocrLoading = null;
+function loadScript(src){ return new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+async function getOcr(onStatus){
+  if (ocrWorker) return ocrWorker;
+  if (!ocrLoading) ocrLoading = (async () => {
+    if (!window.Tesseract) await loadScript("lib/tesseract.min.js");
+    const base = new URL("lib/", location.href).href;
+    const w = await Tesseract.createWorker("eng", 1, {
+      workerPath: base + "worker.min.js", corePath: base + "core", langPath: base + "lang", gzip: true,
+      logger: m => { if (m && m.status && onStatus) onStatus(m); }
+    });
+    await w.setParameters({preserve_interword_spaces: "1"});
+    ocrWorker = w; return w;
+  })().catch(e => { ocrLoading = null; throw e; });
+  return ocrLoading;
+}
+async function ocrText(canvas, onStatus){
+  const w = await getOcr(onStatus);
+  // Tesseract likes ~300 dpi-ish text height; upscale narrow slips a little
+  const s = Math.min(2.2, Math.max(1, 2000 / canvas.width));
+  let c = canvas;
+  if (s > 1.05) { c = document.createElement("canvas"); c.width = Math.round(canvas.width*s); c.height = Math.round(canvas.height*s); const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(canvas, 0, 0, c.width, c.height); }
+  const r = await w.recognize(c);
+  return (r && r.data && r.data.text) || "";
+}
+
+const MONTHS = {jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,sept:9,oct:10,nov:11,dec:12,
+  january:1,february:2,march:3,april:4,june:6,july:7,august:8,september:9,october:10,november:11,december:12};
+function parseNum(str){
+  let s = String(str).replace(/[\s '](?=\d{3}\b)/g, "").replace(/[^\d.,-]/g, "");
+  if (!/\d/.test(s)) return NaN;
+  const lc = s.lastIndexOf(","), ld = s.lastIndexOf(".");
+  if (lc > ld) { // comma is last separator
+    if (s.length - lc - 1 === 2) s = s.replace(/\./g, "").replace(",", "."); else s = s.replace(/,/g, "");
+  } else s = s.replace(/,/g, "");
+  return parseFloat(s);
+}
+function extractFields(raw, defCur, ignoreNames){
+  const text = String(raw || "").replace(/\r/g, "");
+  const lines = text.split("\n").map(l => l.replace(/\s+/g, " ").trim()).filter(Boolean);
+  const U = text.toUpperCase();
+  const out = {date: null, currency: null, amount: null, supplier: null};
+
+  /* date */
+  const now = new Date(), cands = [];
+  const push = (y, m, d, line) => {
+    if (y < 100) y += 2000; if (m < 1 || m > 12 || d < 1 || d > 31) return;
+    const dt = new Date(y, m-1, d); if (dt.getMonth() !== m-1) return;
+    const days = (now - dt) / 864e5; if (days < -2 || days > 800) return;
+    cands.push({iso: `${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`, score: (/date|dated|issued/i.test(line) ? 3 : 0) - days/1000});
+  };
+  lines.forEach(line => {
+    let m;
+    const r1 = /\b(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})\b/g; while ((m = r1.exec(line))) push(+m[1], +m[2], +m[3], line);
+    const r2 = /\b(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})\b/g;
+    while ((m = r2.exec(line))) { const a = +m[1], b = +m[2], y = +m[3]; if (a > 12) push(y, b, a, line); else if (b > 12) push(y, a, b, line); else push(y, b, a, line); }
+    const r3 = /\b(\d{1,2})(?:st|nd|rd|th)?[\s\-.]*([A-Za-z]{3,9})[\s\-.,]*(\d{2,4})\b/g; while ((m = r3.exec(line))) { const mo = MONTHS[m[2].toLowerCase()]; if (mo) push(+m[3], mo, +m[1], line); }
+    const r4 = /\b([A-Za-z]{3,9})[\s.]*(\d{1,2})(?:st|nd|rd|th)?,?[\s]*(\d{4})\b/g; while ((m = r4.exec(line))) { const mo = MONTHS[m[1].toLowerCase()]; if (mo) push(+m[3], mo, +m[2], line); }
+  });
+  if (cands.length) out.date = cands.sort((a, b) => b.score - a.score)[0].iso;
+
+  /* currency */
+  const codes = ["ZAR","USD","EUR","GBP","KES","UGX","RWF","TZS","NGN","GHS","ZMW","MWK","MZN","BWP","NAD","ETB","EGP","XOF","XAF","CDF","MUR","MGA","AED","CNY","INR","SZL","LSL","ZWG","BIF","SSP","SDG","AOA","SCR"];
+  const found = {};
+  const add = (c, w) => found[c] = (found[c] || 0) + w;
+  codes.forEach(c => { const n = (U.match(new RegExp("\\b" + c + "\\b", "g")) || []).length; if (n) add(c, 4*n); });
+  const sym = [[/\bKSH?S?\b|\bKSHS\b/g,"KES",4],[/\bUSHS?\b/g,"UGX",4],[/\bFRW\b/g,"RWF",4],[/\bTSHS?\b/g,"TZS",4],[/N\$/g,"NAD",4],
+    [/GH₵|GH¢|\bGHC\b/g,"GHS",4],[/₦\s*\d/g,"NGN",4],[/€\s*\d|\d\s*€/g,"EUR",3],[/£\s*\d|\d\s*£/g,"GBP",3],[/US\$/g,"USD",4],[/\$\s*\d|\d\s*\$/g,"USD",1.5],
+    [/(^|\s)R\s*\d/gm,"ZAR",3],[/\bRAND\b/g,"ZAR",3],[/\bKWACHA\b/g,"ZMW",2],[/\bMT\s?\d/g,"MZN",2],[/\bBIRR\b/g,"ETB",3]];
+  sym.forEach(([re, c, w]) => { const n = (U.match(re) || []).length; if (n) add(c, w*n); });
+  const ctry = [[/\+27\b|SOUTH AFRICA|\bCAPE TOWN\b|JOHANNESBURG|DURBAN|PRETORIA|\bSARS\b/,"ZAR"],[/\+254\b|KENYA|NAIROBI|MOMBASA|KISUMU|\bKRA\b|\bPIN\b.*P0\d/,"KES"],
+    [/\+256\b|UGANDA|KAMPALA|ENTEBBE|JINJA|\bURA\b/,"UGX"],[/\+250\b|RWANDA|KIGALI|\bRRA\b/,"RWF"],[/\+255\b|TANZANIA|DAR ES SALAAM|ARUSHA|MWANZA|\bTRA\b/,"TZS"],
+    [/\+234\b|NIGERIA|LAGOS|ABUJA/,"NGN"],[/\+233\b|GHANA|ACCRA/,"GHS"],[/\+260\b|ZAMBIA|LUSAKA/,"ZMW"],[/\+265\b|MALAWI|LILONGWE|BLANTYRE/,"MWK"],
+    [/\+258\b|MOZAMBIQUE|MAPUTO/,"MZN"],[/\+267\b|BOTSWANA|GABORONE/,"BWP"],[/\+264\b|NAMIBIA|WINDHOEK/,"NAD"],[/\+251\b|ETHIOPIA|ADDIS ABABA/,"ETB"]];
+  ctry.forEach(([re, c]) => { if (re.test(U)) add(c, 3); });
+  // a bare "$" in a country with its own currency is usually USD; local hints only win when no stronger symbol exists
+  const best = Object.entries(found).sort((a, b) => b[1] - a[1])[0];
+  out.currency = best ? best[0] : (defCur || null);
+
+  /* amount */
+  // remove dates, times and percentages first so "DUE BY 31-10-26" can't become an amount of 26
+  const DATE_RE = /\b\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}\b|\b\d{1,2}(?:st|nd|rd|th)?[\s\-.]*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?[\s\-.,]*\d{2,4}\b|\b\d{1,2}:\d{2}(?::\d{2})?\b|\b\d{1,3}(?:[.,]\d+)?\s?%/gi;
+  const money = line => {
+    const L = line.replace(DATE_RE, " ");
+    const re = /(\d{1,3}(?:[ , ']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?)(?![\d%])/g;
+    const r = []; let m;
+    while ((m = re.exec(L))) {
+      const tok = m[1], v = parseNum(tok); if (!isFinite(v) || v <= 0) continue;
+      const dec = /[.,]\d{2}$/.test(tok);
+      if (!dec && Number.isInteger(v) && v >= 1900 && v <= 2100) continue; // a year
+      if (!dec && tok.replace(/\D/g, "").length >= 7) continue;                // account / reference numbers
+      r.push({v, dec});
+    }
+    return r;
+  };
+  const T3 = /(BALANCE\s*DUE|AMOUNT\s*DUE|TOTAL\s*DUE|AMOUNT\s*PAYABLE|TOTAL\s*PAYABLE|GRAND\s*TOTAL|TOTAL\s*CHARGES|INVOICE\s*TOTAL|TOTAL\s*\(?\s*INC|NET\s*PAYABLE|AMOUNT\s*TO\s*PAY|TO\s*PAY\b|TOTAL\s*AMOUNT\s*DUE|PLEASE\s*PAY)/i;
+  const T2 = /(TOTAL\s*AMOUNT|BILL\s*TOTAL|\bTOTAL\b|\bTOTAAL\b|\bJUMLA\b|\bAMOUNT\b|\bPAID\b|CARD\s*(PAYMENT|SALE)|\bSALE\b)/i;
+  const BAD = /SUB\s*-?\s*TOTAL|TOTAL\s*(VAT|TAX|DISCOUNT|ITEMS?|QTY|SAVINGS|TIME)|VAT\s*AMOUNT|TAX\s*AMOUNT|CHANGE|TENDER|ROUNDING|DISCOUNT|BALANCE\s*B\/?F|OPENING\s*BALANCE|ITEMS?\s*SOLD|\bQTY\b|POINTS|EXCL\.?\s*VAT|\bEXCL\b/i;
+  const amts = [];
+  lines.forEach((L, i) => {
+    let rank = 0;
+    if (T3.test(L)) rank = 3; else if (T2.test(L) && !BAD.test(L)) rank = 2;
+    if (!rank) return;
+    if (rank === 3 && /SUB\s*-?\s*TOTAL|TENDER|CHANGE/i.test(L)) return;
+    let vals = money(L);
+    if (!vals.length && lines[i+1]) vals = money(lines[i+1]);           // amount printed on the next line
+    if (!vals.length) return;
+    const decs = vals.filter(x => x.dec), pool = decs.length ? decs : vals;
+    const v = Math.max(...pool.map(x => x.v));                           // e.g. "Total 1131.30 147.87 1279.17" -> incl. VAT
+    amts.push({v, rank, dec: decs.length > 0, pos: i / Math.max(1, lines.length), i});
+  });
+  if (amts.length) {
+    const count = v => amts.filter(c => Math.abs(c.v - v) < 0.005).length;
+    amts.forEach(c => c.score = c.rank*10 + (c.dec ? 4 : 0) + (count(c.v) - 1)*3 + c.pos*5);
+    amts.sort((a, b) => b.score - a.score || b.v - a.v);
+    let best = amts[0], total = best.v;
+    // a tip / gratuity written below the total (and no newer total after it) is added on
+    const tipIdx = lines.findIndex((l, i) => i > best.i && /\b(TIP|TIPS|GRATUITY|SERVICE\s*TIP)\b/i.test(l));
+    if (tipIdx > 0) {
+      const tv = money(lines[tipIdx]).map(x => x.v).filter(v => v < total);
+      const later = amts.filter(c => c.i > tipIdx && c.v > total);
+      if (later.length) total = Math.max(...later.map(c => c.v)); else if (tv.length) total += tv[tv.length-1];
+    }
+    out.amount = Math.round(total*100)/100;
+  } else { // fall back to the largest money-looking number with decimals
+    let mx = 0; lines.forEach(L => { if (BAD.test(L)) return; money(L).filter(x => x.dec).forEach(x => { if (x.v > mx) mx = x.v; }); });
+    if (mx) out.amount = Math.round(mx*100)/100;
+  }
+
+  /* supplier */
+  const ignore = (ignoreNames || []).map(s => s.toLowerCase().replace(/[^a-z0-9]/g, "")).filter(Boolean);
+  const isOwn = s => { const q = String(s).toLowerCase().replace(/[^a-z0-9]/g, ""); return ignore.some(n => n && q.includes(n)); };
+  const tidy = name => {
+    name = String(name).replace(/\(\s*PTY\s*\)|\bPTY\b/gi, " ").replace(/\b(LTD|LIMITED|LLC|INC|CC|PLC|SARL|SA|T\/A|TRADING\s+AS)\b\.?/gi, " ")
+      .replace(/[^A-Za-z0-9&' \-]/g, " ").replace(/\s+/g, " ").trim();
+    if (name === name.toUpperCase() || name === name.toLowerCase()) name = name.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
+    return name.split(" ").slice(0, 4).join(" ");
+  };
+  const head = lines.slice(0, Math.max(12, Math.ceil(lines.length*0.4)));
+  // 1) well-known suppliers we see a lot
+  const BRANDS = ["Hertz","Avis","Europcar","Budget","Thrifty","Firefly","Bidvest Car Rental","Tempest","Woodford","Enterprise","Uber","Bolt","Airlink","FlySafair","Lift","South African Airways","Kenya Airways","RwandAir","Uganda Airlines","Ethiopian Airlines","Emirates","Qatar Airways","Air Tanzania","Precision Air","Jambojet",
+    "Woolworths","Pick n Pay","Checkers","Shoprite","Spar","Food Lover's Market","Makro","Game","Builders","Takealot","Clicks","Dis-Chem","Engen","Shell","BP","Sasol","TotalEnergies","Astron","Caltex","Puma Energy","Rubis","Vivo Energy",
+    "Vodacom","MTN","Cell C","Telkom","Safaricom","Airtel","Naivas","Carrefour","Quickmart","Chandarana","Java House","Artcaffe","Simbisa","Nando's","Spur","Wimpy","Mugg & Bean","KFC","McDonald's","Steers","Debonairs","Ocean Basket","Kauai","Vida e Caffe","Seattle Coffee",
+    "Protea Hotels","Marriott","Hilton","Radisson","City Lodge","Sun International","Tsogo Sun","Southern Sun","Serena","Sarova","Kempinski","Hyatt","Holiday Inn","Ibis","Mantis","Airbnb","Booking.com","DHL","Aramex","FedEx","PostNet","Incredible Connection","Hirsch's","Cashbuild","Leroy Merlin","Hemingways"];
+  const sq = s => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const headSq = sq(head.join(" "));
+  // score each known brand by how often it appears (incl. web/e-mail addresses) and how near the top it is
+  let brand = null, bestScore = 0;
+  BRANDS.forEach(b => { const k = sq(b); if (k.length < 3 && b !== "BP") return;
+    const re = new RegExp("\\b" + b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s*") + "\\b", "i");
+    let count = 0, firstIdx = -1;
+    lines.forEach((l, i) => { if (isOwn(l)) return; if (re.test(l) || (k.length >= 4 && l.toLowerCase().includes(k + "."))) { count++; if (firstIdx < 0) firstIdx = i; } });
+    if (!count) return;
+    const score = count*3 + Math.max(0, 12 - firstIdx)*0.5;
+    if (score > bestScore) { bestScore = score; brand = b; } });
+  // 2) "t/a Something" (trading as)
+  let ta = null; const mTa = text.match(/\bt\s*\/\s*a\s+([A-Za-z][A-Za-z0-9&' \-]{2,40})/i);
+  if (mTa && !isOwn(mTa[1])) ta = tidy(mTa[1].replace(/\s*[-–,].*$/, ""));
+  // 3) web address or e-mail domain (www.hertz.co.za -> Hertz)
+  let dom = null; const generic = /^(gmail|yahoo|outlook|hotmail|icloud|live|mail|webmail|info|google|facebook|instagram|twitter|wa|whatsapp|sars|kra|ura|rra|tra|gov)$/i;
+  const dRe = /(?:www\.|@|https?:\/\/)([a-z0-9][a-z0-9\-]{1,40})\.(?:[a-z]{2,6})(?:\.[a-z]{2})?/gi; let dm;
+  while ((dm = dRe.exec(text))) { const d = dm[1].toLowerCase(); if (!generic.test(d) && !isOwn(d)) { dom = d; break; } }
+  // 4) first sensible line at the top
+  const skip = /^(TAX\s*INVOICE|INVOICE|RECEIPT|CASH\s*SALE|SALES?\s*SLIP|WELCOME|COPY|ORIGINAL|CUSTOMER|DUPLICATE|STATEMENT|QUOTATION|PRO\s*FORMA|BILL\s*TO|SOLD\s*TO|DELIVER)/i;
+  const junk = /(TEL|PHONE|FAX|CELL|VAT|PIN|TIN|REG|EMAIL|WWW\.|HTTP|@|P\.?\s?O\.?\s?BOX|STREET|\bST\b|ROAD|\bRD\b|AVENUE|\bAVE\b|SUITE|FLOOR|DATE|TIME|TILL|CASHIER|INVOICE\s*NO|RECEIPT\s*NO|\d{4,})/i;
+  let first = null;
+  for (const L of lines.slice(0, 10)) {
+    const letters = (L.match(/[A-Za-z]/g) || []).length;
+    if (letters < 3 || skip.test(L) || junk.test(L) || isOwn(L)) continue;
+    if (letters / L.length < 0.55) continue;
+    const n = tidy(L); if (n.length >= 2) { first = n; break; }
+  }
+  // match the domain back to words in the text to get nice spacing/casing ("javahouseafrica" -> "Java House Africa")
+  const fromDomain = d => {
+    for (const L of head) { const w = L.split(/\s+/);
+      for (let a = 0; a < w.length; a++) { let acc = "";
+        for (let b = a; b < Math.min(w.length, a + 5); b++) { acc += sq(w[b]); if (acc === d) return tidy(w.slice(a, b + 1).join(" ")); if (acc.length > d.length) break; } } }
+    return d.charAt(0).toUpperCase() + d.slice(1);
+  };
+  if (brand) out.supplier = brand;
+  else if (ta) out.supplier = ta;
+  else if (dom && first && (sq(first).includes(dom) || dom.includes(sq(first)))) out.supplier = first;
+  else if (dom) out.supplier = fromDomain(dom);
+  else out.supplier = first;
+  void headSq;
+  return out;
+}
+
+/* ---------------- AI reading (optional, most accurate) ---------------- */
+const AI_MODEL = "claude-sonnet-5-5";
+async function aiRead(pages, signalToken){
+  const imgs = [];
+  for (const p of pages.slice(0, 4)) {
+    const c = p.warp || p.out;
+    const blob = await toJpeg(c, 0.82);
+    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
+    imgs.push({type: "image", source: {type: "base64", media_type: "image/jpeg", data: b64}});
+  }
+  const own = (S.ignore || []).join(", ") || "none";
+  const prompt =
+`These ${imgs.length} image(s) are the page(s), in order, of ONE purchase document: a till slip, receipt, restaurant bill or invoice, usually from Africa. Today is ${todayISO()}.
+
+Read it the way a careful accountant would and extract:
+- supplier: the business that issued the document, as its short trading name (e.g. "Hertz", "Woolworths", "Java House"). The name is often ONLY in a logo or picture at the top: read the logo. Drop legal suffixes like (Pty) Ltd, Ltd, CC. Never use the customer's own company (${own}) or the payment processor/bank.
+- amount: the FINAL amount actually paid or due, including VAT/tax and any TIP or gratuity. Restaurant slips often have a handwritten tip and a handwritten new total near the bottom: if a handwritten total exists, use it; if only a handwritten tip exists, add it to the printed total. Ignore subtotals, "cash tendered", change, loyalty points and running totals. Plain number, no thousands separators.
+- currency: ISO 4217 code, judged from symbols (R = ZAR, KSh = KES, USh = UGX, FRw = RWF, TSh = TZS, N$ = NAD, ₦ = NGN, GH₵ = GHS, € = EUR, £ = GBP, $ = USD unless clearly local), the address, phone code (+27, +254, +256, +250, +255) and tax wording.
+- date: transaction or invoice date as YYYY-MM-DD. These documents are usually day-first (03/04/2026 = 3 April 2026).
+
+Reply with only this JSON object and nothing else:
+{"supplier": string or null, "amount": number or null, "currency": "XXX" or null, "date": "YYYY-MM-DD" or null, "tip_included": true or false, "notes": "one short sentence about anything unclear, or empty string"}`;
+  const res = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"content-type": "application/json", "x-api-key": S.aiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
+    body: JSON.stringify({model: AI_MODEL, max_tokens: 400, messages: [{role: "user", content: [...imgs, {type: "text", text: prompt}]}]})
+  });
+  if (!res.ok) { let m = ""; try { m = (await res.json()).error.message; } catch {} const e = new Error(m || ("HTTP " + res.status)); e.status = res.status; throw e; }
+  const data = await res.json();
+  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
+  const j = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  return JSON.parse(j);
+}
+
+async function readSlip(){
+  const box = $("#aiStatus");
+  if (!F.date.value) { F.date.value = todayISO(); }
+  if (!S.ai) { box.innerHTML = ""; updateName(); return; }
+  const token = {}; S.aiCtl = token;
+  const say = html => { if (S.aiCtl === token) box.innerHTML = html; };
+  say(`<div class="status"><span class="spin"></span><span class="grow" id="ocrMsg">Reading the slip… you can start typing meanwhile.</span></div>`);
+  const fill = (k, v) => { if (v === null || v === undefined || v === "") return; if (S.touched[k]) return; F[k].value = v; setSug(k, true); };
+  if (S.aiKey && navigator.onLine !== false) {
+    try {
+      say(`<div class="status"><span class="spin"></span><span class="grow">Reading the slip with AI… you can start typing meanwhile.</span></div>`);
+      const r = await aiRead(S.pages, token);
+      if (S.aiCtl !== token) return;
+      if (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) fill("date", r.date);
+      if (typeof r.currency === "string" && /^[A-Za-z]{3}$/.test(r.currency.trim())) fill("cur", r.currency.trim().toUpperCase());
+      if (r.amount !== null && r.amount !== undefined && cleanAmount(r.amount)) fill("amt", cleanAmount(r.amount));
+      if (typeof r.supplier === "string" && r.supplier.trim() && !isOwnName(r.supplier)) fill("sup", r.supplier.trim());
+      $("#sugNote").textContent = (r.tip_included ? "Tip included in the total. " : "") + (r.notes ? "Note: " + r.notes : "");
+      say(`<div class="status warn"><span class="grow"><b>Read by AI.</b> Check the highlighted fields before saving.</span></div>`);
+      if (S.aiCtl === token) S.aiCtl = null; updateName(); return;
+    } catch (e) {
+      if (S.aiCtl !== token) return;
+      if (e && (e.status === 401 || e.status === 403)) toast("AI key not accepted. Check it in Settings. Using the phone reader.", 4000);
+      // fall through to the on-phone reader
+    }
+  }
+  try {
+    let text = S.pages.map(p => p.text || "").join("\n").trim();
+    if (text.replace(/\s/g, "").length < 20) {
+      text = "";
+      for (const p of S.pages.slice(0, 2)) {
+        text += await ocrText(p.out, m => {
+          const el = $("#ocrMsg"); if (!el || S.aiCtl !== token) return;
+          if (/loading|initializ/i.test(m.status)) el.textContent = "Getting the reader ready (first time only)…";
+          else if (m.status === "recognizing text") el.textContent = `Reading the slip… ${Math.round((m.progress || 0)*100)}%`;
+        }) + "\n";
+        if (S.aiCtl !== token) return;
+      }
+    }
+    if (S.aiCtl !== token) return;
+    window.__lastText = text;
+    const r = extractFields(text, S.currency, S.ignore);
+    if (r.date) fill("date", r.date);
+    if (r.currency) fill("cur", r.currency);
+    if (r.amount) fill("amt", cleanAmount(r.amount));
+    if (r.supplier) fill("sup", r.supplier);
+    const got = [r.date, r.amount, r.supplier].filter(Boolean).length;
+    say(got ? `<div class="status warn"><span class="grow"><b>Suggested.</b> Check the highlighted fields before saving.</span></div>`
+            : `<div class="status warn"><span class="grow">Couldn't make out the details on this slip. Please type them in.</span></div>`);
+  } catch (e) {
+    say(isWebLink()
+      ? `<div class="status err"><span class="grow">The reader couldn't start. Check you're online for the first scan, or type the details.</span></div>`
+      : `<div class="status err"><span class="grow">Reading slips only works when the app is opened from its web link, not as a file. Please type the details for now.</span></div>`);
+  } finally { if (S.aiCtl === token) S.aiCtl = null; updateName(); }
+}
+
+$("#fFolder").onclick = e => { e.preventDefault(); pickFolder(S.folder).then(f => { if (f) { S.folder = f; $("#fFolderName").textContent = f; } }); };
+
+async function pickFolder(current, title="Save to"){
+  const folders = [GENERAL, ...S.projects];
+  return sheet({title, html:`<div class="opts">${folders.map(f => `<div class="opt ${f === current ? "on" : ""}" data-f="${esc(f)}">
+      <span class="tag ${f === GENERAL ? "" : "gold"}">${f === GENERAL ? "General" : "Project"}</span>${esc(f)}</div>`).join("")}</div>`,
+    buttons:[{label:"+ New project", value:"__new", cls:"ghost"}],
+    mount:(ov, done) => $$(".opt", ov).forEach(o => o.onclick = () => done(o.dataset.f))
+  }).then(async v => {
+    if (v === "__new") { const n = await newProject(); return n || null; }
+    return v;
+  });
+}
+async function newProject(){
+  const name = await sheet({title:"New project folder", input:{placeholder:"e.g. Tasty Tilapia"},
+    buttons:[{label:"Create", value:"__input"},{label:"Cancel", value:null, cls:"ghost"}]});
+  if (!name) return null;
+  const clean = name.replace(/\s+/g, " ").trim().slice(0, 40);
+  if (!clean || clean.toLowerCase() === "general") { toast("Choose a different name"); return null; }
+  if (!S.projects.some(p => p.toLowerCase() === clean.toLowerCase())) { S.projects.push(clean); S.projects.sort((a,b) => a.localeCompare(b)); await kvSet("projects", S.projects); }
+  return S.projects.find(p => p.toLowerCase() === clean.toLowerCase());
+}
+
+/* ---------------- PDF writer (A4; 1-bit Flate or JPEG pages; file name printed top right) ---------------- */
+async function deflate(u8){
+  const cs = new Blob([u8]).stream().pipeThrough(new CompressionStream("deflate"));
+  return new Uint8Array(await new Response(cs).arrayBuffer());
+}
+async function encodePage(c, mode){
+  const cfg = qualityCfg(mode);
+  if (cfg.bw && typeof CompressionStream !== "undefined") {
+    try {
+      const w = c.width, h = c.height, d = c.getContext("2d").getImageData(0, 0, w, h).data;
+      const rb = Math.ceil(w/8), bits = new Uint8Array(rb*h);
+      for (let y = 0; y < h; y++) { const row = y*rb, o = y*w;
+        for (let x = 0; x < w; x++) if (d[(o + x)*4] > 150) bits[row + (x >> 3)] |= (0x80 >> (x & 7)); }
+      const data = await deflate(bits);
+      return {dict: `/Width ${w} /Height ${h} /ColorSpace /DeviceGray /BitsPerComponent 1 /Filter /FlateDecode`, data};
+    } catch {}
+  }
+  const data = new Uint8Array(await (await toJpeg(c, cfg.q)).arrayBuffer());
+  return {dict: `/Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode`, data};
+}
+async function buildPdf(pages, label=""){
+  const enc = new TextEncoder(); const chunks = []; let len = 0; const offs = [];
+  const push = x => { const b = typeof x === "string" ? enc.encode(x) : x; chunks.push(b); len += b.length; };
+  const A4W = 595.28, A4H = 841.89, M = 22, FS = 5.5;
+  const n = pages.length; const pageIds = [];
+  // ids: 1 catalog, 2 pages, 3 font, then per page: page, content, image
+  for (let i = 0; i < n; i++) pageIds.push(4 + i*3);
+  push("%PDF-1.4\n");
+  push(new Uint8Array([0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A]));
+  const obj = (id, body) => { offs[id] = len; push(`${id} 0 obj\n`); if (typeof body === "string") push(body); else body.forEach(push); push(`\nendobj\n`); };
+  obj(1, `<< /Type /Catalog /Pages 2 0 R >>`);
+  obj(2, `<< /Type /Pages /Kids [${pageIds.map(i => i + " 0 R").join(" ")}] /Count ${n} >>`);
+  obj(3, `<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>`);
+  const txt = String(label).replace(/[^\x20-\x7e]/g, "").replace(/([\\()])/g, "\\$1");
+  for (let i = 0; i < n; i++) {
+    const pg = pages[i], c = pg.out || pg; const img = await encodePage(c, pg.mode || "scan");
+    const pid = pageIds[i], cid = pid + 1, iid = pid + 2;
+    const top = txt ? 30 : M;   // leave room for the printed file name
+    const s = Math.min((A4W - 2*M) / c.width, (A4H - top - M) / c.height);
+    const w = c.width*s, h = c.height*s, x = (A4W - w)/2, y = A4H - top - h;
+    let content = `q ${w.toFixed(2)} 0 0 ${h.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm /Im0 Do Q`;
+    if (txt) {
+      const raw = String(label).replace(/[^\x20-\x7e]/g, "") + (n > 1 ? `  p${i+1}/${n}` : "");
+      const t = raw.replace(/([\\()])/g, "\\$1"), tw = raw.length * 0.6 * FS;
+      content += `\nBT /F1 ${FS} Tf 0.35 g ${(A4W - 16 - tw).toFixed(2)} ${(A4H - 16).toFixed(2)} Td (${t}) Tj ET`;
+    }
+    obj(pid, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${A4W} ${A4H}] /Resources << /XObject << /Im0 ${iid} 0 R >> /Font << /F1 3 0 R >> >> /Contents ${cid} 0 R >>`);
+    obj(cid, `<< /Length ${enc.encode(content).length} >>\nstream\n${content}\nendstream`);
+    obj(iid, [`<< /Type /XObject /Subtype /Image ${img.dict} /Length ${img.data.length} >>\nstream\n`, img.data, `\nendstream`]);
+  }
+  const total = 4 + n*3; const xref = len;
+  let xr = `xref\n0 ${total}\n0000000000 65535 f \n`;
+  for (let i = 1; i < total; i++) xr += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(xr + `trailer\n<< /Size ${total} /Root 1 0 R /Info << /Producer (Slip Happens) /Title (${txt}) >> >>\nstartxref\n${xref}\n%%EOF\n`);
+  return new Blob(chunks, {type:"application/pdf"});
+}
+
+/* ---------------- save ---------------- */
+$("#saveBtn").onclick = async () => {
+  const {name, ok, parts} = buildName();
+  if (!ok) {
+    const miss = [];
+    if (parts[0] === "YYMMDD") miss.push("date"); if (cleanCur(F.cur.value).length !== 3) miss.push("currency");
+    if (!cleanAmount(F.amt.value)) miss.push("amount"); if (!cleanSupplier(F.sup.value)) miss.push("supplier"); if (!cleanInit(F.init.value)) miss.push("initials");
+    toast("Please fill in: " + miss.join(", ")); return;
+  }
+  const btn = $("#saveBtn"); btn.disabled = true;
+  try {
+    S.aiCtl = null;
+    // unique name in folder (decided first so the exact name is printed on the page)
+    const existing = new Set((await allFiles()).filter(f => f.folder === S.folder).map(f => f.name));
+    let final = name, k = 2; while (existing.has(final)) final = name.replace(/\.pdf$/, `_${k++}.pdf`);
+    const blob = await buildPdf(S.pages, final);
+    const rec = {name: final, folder: S.folder, size: blob.size, created: Date.now(), pages: S.pages.length, blob, thumb: S.pages[0].thumb,
+      meta: {date: F.date.value, currency: cleanCur(F.cur.value), amount: cleanAmount(F.amt.value), supplier: F.sup.value.trim(), initials: cleanInit(F.init.value)}};
+    rec.id = await putFile(rec);
+    S.lastSaved = rec; S.pages = [];
+    $("#doneName").textContent = final;
+    $("#doneMeta").textContent = `${kb(blob.size)} · ${rec.pages} page${rec.pages > 1 ? "s" : ""} · saved in ${rec.folder}`;
+    go("done");
+  } catch (e) { toast("Couldn't save the PDF. Try again."); }
+  finally { btn.disabled = false; }
+};
+$("#doneWa").onclick = () => S.lastSaved && sendWhatsApp(S.lastSaved);
+$("#doneDl").onclick = () => S.lastSaved && downloadFile(S.lastSaved);
+$("#doneFolder").onclick = () => { if (S.lastSaved) { S.openFolder = S.lastSaved.folder; go("folder"); } };
+
+/* ---------------- download / share ---------------- */
+async function downloadFile(rec){
+  try {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(rec.blob); a.download = rec.name;
+    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 8000);
+    return true;
+  } catch { toast("Download isn't available here"); return false; }
+}
+async function sendWhatsApp(recs){
+  recs = Array.isArray(recs) ? recs : [recs];
+  const files = recs.map(r => new File([r.blob], r.name, {type: "application/pdf"}));
+  const many = files.length > 1;
+  try {
+    if (navigator.canShare && navigator.canShare({files})) {
+      if (!(await kvGet("waTipSeen", false))) {
+        await sheet({title: "Send via WhatsApp", html: `<p>Your phone's share menu will open with the PDF${many ? "s" : ""} attached. Tap <b>WhatsApp</b>, then choose the chat or group.</p>`,
+          buttons: [{label: "Got it", value: 1, cls: "wa"}]});
+        await kvSet("waTipSeen", true);
+      }
+      await navigator.share(many ? {files} : {files, title: recs[0].name});
+      if (SEL.on) endSel();
+      return;
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; if (many) { toast("Your phone can't share that many at once. Try fewer files."); return; } }
+  const v = await sheet({title: "Send via WhatsApp",
+    html: `<p>This browser can't attach files to WhatsApp directly. Tap <b>Download</b>, then in WhatsApp open the chat, tap the paperclip → <b>Document</b> and pick the file${many ? "s" : ""}.</p>`,
+    buttons: [{label: "Download", value: 1, cls: "wa"}, {label: "Cancel", value: 0, cls: "ghost"}]});
+  if (v) for (const r of recs) { await downloadFile(r); await sleep(400); }
+}
+
+/* ---------------- home / folders ---------------- */
+const WA_IC = `<svg class="wa-ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg>`;
+const icFolder = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>`;
+const icChev = `<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg>`;
+const icDoc = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg>`;
+
+function fileCard(f){
+  const el = document.createElement("div"); el.className = "file"; el.dataset.id = f.id;
+  const isProj = f.folder && f.folder !== GENERAL;
+  const on = SEL.ids.has(f.id);
+  el.classList.toggle("selmode", SEL.on); el.classList.toggle("picked", on);
+  el.innerHTML = `<div class="thumbw"><img src="${f.thumb}" alt=""><span class="chk">${on ? "✓" : ""}</span></div><div class="t">
+    <div class="top"><div class="nm">${esc(f.name)}</div>${isProj ? `<span class="tag gold ptag">${esc(f.folder)}</span>` : ""}</div>
+    <div class="meta">${kb(f.size)} · ${f.pages || 1} pg · ${fmtDate(f.created)}</div>
+    <div class="acts"><button class="btn wa sm" data-a="wa">${WA_IC}WhatsApp</button><button class="btn sm" data-a="dl">Download</button>
+    <button class="btn ghost sm" data-a="more">More</button></div></div>`;
+  el.onclick = async e => {
+    if (SEL.on) { toggleSel(f.id); return; }
+    const a = e.target.closest("[data-a]");
+    if (a && a.dataset.a === "wa") return sendWhatsApp(await getFile(f.id));
+    if (a && a.dataset.a === "dl") return downloadFile(await getFile(f.id));
+    if (a && a.dataset.a === "more") return fileMenu(f);
+    if (e.target.closest(".thumbw")) return viewSaved(f.id);
+  };
+  // long-press starts selecting
+  let lp = null;
+  el.addEventListener("pointerdown", e => { if (SEL.on || e.target.closest("button")) return; lp = setTimeout(() => { startSel(); toggleSel(f.id); lp = null; }, 550); });
+  ["pointerup","pointerleave","pointercancel","pointermove"].forEach(ev => el.addEventListener(ev, e => { if (ev === "pointermove" && Math.abs(e.movementY) < 4) return; clearTimeout(lp); }));
+  return el;
+}
+
+/* ---------------- multi-select ---------------- */
+const SEL = {on: false, ids: new Set()};
+function startSel(){ SEL.on = true; SEL.ids.clear(); refresh(); renderSelBar(); }
+function endSel(){ SEL.on = false; SEL.ids.clear(); refresh(); renderSelBar(); }
+function toggleSel(id){
+  SEL.ids.has(id) ? SEL.ids.delete(id) : SEL.ids.add(id);
+  $$(`.file[data-id="${id}"]`).forEach(el => { el.classList.toggle("picked", SEL.ids.has(id)); el.querySelector(".chk").textContent = SEL.ids.has(id) ? "✓" : ""; });
+  renderSelBar();
+}
+function renderSelBar(){
+  let bar = $("#selBar");
+  if (!SEL.on) { if (bar) bar.remove(); document.body.classList.remove("selecting"); return; }
+  document.body.classList.add("selecting");
+  if (!bar) { bar = document.createElement("div"); bar.id = "selBar"; document.body.appendChild(bar); }
+  const n = SEL.ids.size;
+  bar.innerHTML = `<div class="selrow"><b>${n} selected</b><button class="btn ghost sm" id="selAll">Select all</button><button class="btn ghost sm" id="selX">Cancel</button></div>
+    <div class="selrow"><button class="btn wa grow" id="selWa" ${n ? "" : "disabled"}>${WA_IC}Send ${n || ""} via WhatsApp</button></div>
+    <div class="selrow"><button class="btn sm grow" id="selDl" ${n ? "" : "disabled"}>Download</button><button class="btn ghost sm grow" id="selMv" ${n ? "" : "disabled"}>Move</button><button class="btn danger sm grow" id="selDel" ${n ? "" : "disabled"}>Delete</button></div>`;
+  $("#selX").onclick = endSel;
+  $("#selAll").onclick = () => { $$(".screen.on .file").forEach(el => SEL.ids.add(Number(el.dataset.id) || el.dataset.id)); refresh(); renderSelBar(); };
+  const recs = async () => { const out = []; for (const id of SEL.ids) { const r = await getFile(id); if (r) out.push(r); } return out; };
+  $("#selWa").onclick = async () => { const r = await recs(); if (r.length) sendWhatsApp(r); };
+  $("#selDl").onclick = async () => { for (const r of await recs()) { await downloadFile(r); await sleep(500); } };
+  $("#selMv").onclick = async () => {
+    const to = await pickFolder(null, `Move ${n} file${n > 1 ? "s" : ""} to`); if (!to) return;
+    const names = new Set((await allFiles()).filter(x => x.folder === to).map(x => x.name));
+    for (const r of await recs()) { if (r.folder === to) continue; r.folder = to; let nm = r.name, k = 2; const base = r.name.replace(/(_\d+)?\.pdf$/, ""); while (names.has(nm)) nm = `${base}_${k++}.pdf`; r.name = nm; names.add(nm); await putFile(r); }
+    toast(`Moved to ${to}`); endSel();
+  };
+  $("#selDel").onclick = async () => {
+    const ok = await sheet({title: `Delete ${n} file${n > 1 ? "s" : ""}?`, text: "They will be removed from this phone.", buttons: [{label: "Delete", value: 1, cls: "danger"}, {label: "Cancel", value: 0, cls: "ghost"}]});
+    if (!ok) return; for (const id of SEL.ids) await delFile(id); toast("Deleted"); endSel();
+  };
+}
+
+/* ---------------- full-screen viewer with zoom ---------------- */
+function openViewer(srcs, start=0){
+  const ov = document.createElement("div"); ov.className = "viewer";
+  ov.innerHTML = `<div class="vbar"><span id="vInfo">${srcs.length > 1 ? `${srcs.length} pages` : ""}</span><span class="grow"></span>
+    <button class="vb" id="vOut" aria-label="Zoom out">−</button><button class="vb" id="vIn" aria-label="Zoom in">+</button><button class="vb" id="vClose" aria-label="Close">✕</button></div>
+    <div class="vscroll" id="vScroll"><div class="vpages" id="vPages">${srcs.map(s => `<img src="${s}" alt="">`).join("")}</div></div>
+    <div class="vhint">Pinch or double-tap to zoom</div>`;
+  document.body.appendChild(ov);
+  const sc = $("#vScroll", ov), pages = $("#vPages", ov); let zoom = 1;
+  const setZoom = (z, cx, cy) => {
+    z = Math.max(1, Math.min(5, z)); const r = sc.getBoundingClientRect();
+    cx = cx ?? r.width/2; cy = cy ?? r.height/2;
+    const fx = (sc.scrollLeft + cx) / pages.offsetWidth, fy = (sc.scrollTop + cy) / pages.offsetHeight;
+    zoom = z; pages.style.width = (z*100) + "%";
+    sc.scrollLeft = fx*pages.offsetWidth - cx; sc.scrollTop = fy*pages.offsetHeight - cy;
+  };
+  $("#vIn", ov).onclick = () => setZoom(zoom*1.5);
+  $("#vOut", ov).onclick = () => setZoom(zoom/1.5);
+  $("#vClose", ov).onclick = () => ov.remove();
+  let lastTap = 0;
+  sc.addEventListener("click", e => { const t = Date.now(); if (t - lastTap < 300) { const r = sc.getBoundingClientRect(); setZoom(zoom > 1.2 ? 1 : 2.5, e.clientX - r.left, e.clientY - r.top); } lastTap = t; });
+  const pts = new Map(); let pinch = null;
+  sc.addEventListener("pointerdown", e => { pts.set(e.pointerId, e); if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = {d: Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY), z: zoom}; } });
+  sc.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; const d = Math.hypot(a.clientX-b.clientX, a.clientY-b.clientY); const r = sc.getBoundingClientRect();
+      setZoom(pinch.z * d / pinch.d, (a.clientX+b.clientX)/2 - r.left, (a.clientY+b.clientY)/2 - r.top); e.preventDefault(); }
+  });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; };
+  sc.addEventListener("pointerup", up); sc.addEventListener("pointercancel", up);
+  if (start) setTimeout(() => { const im = pages.children[start]; if (im) sc.scrollTop = im.offsetTop - 8; }, 50);
+}
+function viewPages(start=0){ openViewer(S.pages.map(p => p.out.toDataURL("image/jpeg", 0.85)), start); }
+async function viewSaved(id){
+  const rec = await getFile(id); if (!rec) return;
+  const busy = toastBusy("Opening…");
+  try { const {pages} = await loadPdf(rec.blob); openViewer(pages.map(c => c.toDataURL("image/jpeg", 0.85))); }
+  catch { openViewer([rec.thumb]); }
+  finally { busy(); }
+}
+async function fileMenu(f){
+  const v = await sheet({title: f.name, buttons: [{label:"Move to another folder", value:"move", cls:"ghost"},{label:"Delete", value:"del", cls:"danger"},{label:"Cancel", value:null, cls:"ghost"}]});
+  if (v === "move") {
+    const to = await pickFolder(f.folder, "Move to");
+    if (to && to !== f.folder) {
+      const rec = await getFile(f.id); rec.folder = to;
+      const names = new Set((await allFiles()).filter(x => x.folder === to && x.id !== f.id).map(x => x.name));
+      let n = rec.name, k = 2; const base = rec.name.replace(/(_\d+)?\.pdf$/, ""); while (names.has(n)) n = `${base}_${k++}.pdf`; rec.name = n;
+      await putFile(rec); toast("Moved to " + to); refresh();
+    }
+  }
+  if (v === "del") {
+    const ok = await sheet({title: "Delete this file?", text: f.name + " will be removed from this phone.", buttons: [{label:"Delete", value:1, cls:"danger"},{label:"Cancel", value:0, cls:"ghost"}]});
+    if (ok) { await delFile(f.id); toast("Deleted"); refresh(); }
+  }
+}
+function refresh(){ if (cur === "home") renderHome(); if (cur === "folder") renderFolder(); if (cur === "files") renderFolders(); }
+
+async function renderHome(){
+  const files = (await allFiles()).sort((a, b) => b.created - a.created).slice(0, 20);
+  const box = $("#recent"); box.innerHTML = "";
+  if (!files.length) box.innerHTML = `<div class="empty">${icDoc}<div>No slips yet. Tap <b>Take photo</b> to scan your first one.</div></div>`;
+  files.forEach(f => box.appendChild(fileCard(f)));
+  $("#storageWarn").innerHTML = storageOK ? "" :
+    `<div class="status warn"><span class="grow">This view can't keep files on the phone, so scans disappear when you close it. Download each PDF after saving.</span></div>`;
+}
+async function renderFolders(){
+  const files = await allFiles(); const count = {}; const size = {};
+  files.forEach(f => { count[f.folder] = (count[f.folder] || 0) + 1; size[f.folder] = (size[f.folder] || 0) + f.size; });
+  // include folders that only exist through files (e.g. after a project was renamed)
+  const extra = [...new Set(files.map(f => f.folder))].filter(f => f !== GENERAL && !S.projects.includes(f));
+  const folders = [GENERAL, ...S.projects, ...extra];
+  const box = $("#folderList"); box.innerHTML = "";
+  folders.forEach(f => {
+    const el = document.createElement("div"); el.className = "item";
+    el.innerHTML = `<div class="ic ${f === GENERAL ? "" : "gold"}">${icFolder}</div><div class="t"><b>${esc(f)}</b>
+      <span>${f === GENERAL ? "General" : "Project"} · ${count[f] ? kb(size[f]) : "empty"}</span></div><span class="n">${count[f] || 0}</span>${icChev}`;
+    el.onclick = () => { S.openFolder = f; go("folder"); };
+    box.appendChild(el);
+  });
+  if (!S.projects.length) box.insertAdjacentHTML("beforeend", `<p class="muted" style="margin:6px 4px">Tip: create a project folder for each job, then pick it when you save a slip.</p>`);
+}
+$("#newProj").onclick = async () => { if (await newProject()) renderFolders(); };
+
+async function renderFolder(){
+  const f = S.openFolder; $("#title").textContent = f;
+  const files = (await allFiles()).filter(x => x.folder === f).sort((a, b) => b.created - a.created);
+  const tot = files.reduce((s, x) => s + x.size, 0);
+  $("#folderInfo").textContent = `${files.length} file${files.length === 1 ? "" : "s"}${files.length ? " · " + kb(tot) : ""}`;
+  $("#folderMenu").classList.toggle("hidden", f === GENERAL);
+  const box = $("#fileList"); box.innerHTML = "";
+  if (!files.length) box.innerHTML = `<div class="empty">${icFolder}<div>Nothing in ${esc(f)} yet.</div></div>`;
+  files.forEach(x => box.appendChild(fileCard(x)));
+}
+$("#folderMenu").onclick = async () => {
+  const f = S.openFolder;
+  const v = await sheet({title: f, buttons: [{label:"Rename project", value:"ren", cls:"ghost"},{label:"Delete project", value:"del", cls:"danger"},{label:"Cancel", value:null, cls:"ghost"}]});
+  if (v === "ren") {
+    const n = await sheet({title: "Rename project", input: {value: f}, buttons: [{label:"Save", value:"__input"},{label:"Cancel", value:null, cls:"ghost"}]});
+    const clean = (n || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    if (!clean || clean === f) return;
+    if (clean.toLowerCase() === "general" || S.projects.some(p => p.toLowerCase() === clean.toLowerCase())) { toast("That name is taken"); return; }
+    S.projects = S.projects.filter(p => p !== f).concat(clean).sort((a,b) => a.localeCompare(b)); await kvSet("projects", S.projects);
+    for (const x of (await allFiles()).filter(x => x.folder === f)) { x.folder = clean; await putFile(x); }
+    if (S.folder === f) S.folder = clean;
+    S.openFolder = clean; renderFolder();
+  }
+  if (v === "del") {
+    const files = (await allFiles()).filter(x => x.folder === f);
+    const ok = await sheet({title: `Delete ${f}?`, text: files.length ? `Its ${files.length} file(s) will move to General.` : "The folder is empty.",
+      buttons: [{label:"Delete project", value:1, cls:"danger"},{label:"Cancel", value:0, cls:"ghost"}]});
+    if (!ok) return;
+    const gen = new Set((await allFiles()).filter(x => x.folder === GENERAL).map(x => x.name));
+    for (const x of files) { x.folder = GENERAL; let n = x.name, k = 2; const base = x.name.replace(/\.pdf$/, ""); while (gen.has(n)) n = `${base}_${k++}.pdf`; x.name = n; gen.add(n); await putFile(x); }
+    S.projects = S.projects.filter(p => p !== f); await kvSet("projects", S.projects);
+    if (S.folder === f) S.folder = GENERAL;
+    go("files");
+  }
+};
+
+/* ---------------- settings ---------------- */
+async function renderSettings(){
+  $("#sKey").value = ""; $("#sKeyState").textContent = S.aiKey ? "Key saved ✓" : "No key";
+  $("#sInit").value = S.initials; $("#sCur").value = S.currency; $("#sIgnore").value = (S.ignore || []).join(", ");
+  $$("#qSeg button").forEach(b => b.classList.toggle("on", b.dataset.q === S.quality));
+  $$("#aiSeg button").forEach(b => b.classList.toggle("on", (b.dataset.ai === "1") === S.ai));
+  const files = await allFiles(); const tot = files.reduce((s, f) => s + f.size, 0);
+  let est = "";
+  try { const e = await navigator.storage.estimate(); if (e && e.quota) est = ` Space available to this app: about ${kb(e.quota)}.`; } catch {}
+  $("#storeInfo").innerHTML = `<div class="kv"><span>Files</span><b>${files.length}</b></div><div class="kv"><span>Total size</span><b>${kb(tot || 0)}</b></div>
+    <p style="margin:10px 0 0">Files are kept only on this phone, inside this app.${esc(est)} Clearing the app's data removes them, so download anything you need to keep.</p>`;
+}
+$("#sInit").addEventListener("change", async e => { const v = cleanInit(e.target.value); if (!v) { e.target.value = S.initials; toast("Initials can't be empty"); return; } S.initials = v; e.target.value = v; await kvSet("initials", v); $("#who").textContent = v; toast("Initials saved"); });
+$("#sCur").addEventListener("change", async e => { const v = cleanCur(e.target.value); if (v.length !== 3) { e.target.value = S.currency; return; } S.currency = v; e.target.value = v; await kvSet("currency", v); toast("Saved"); });
+$("#sKeySave").onclick = async () => {
+  const k = $("#sKey").value.trim(); if (!k) { toast("Paste your key first"); return; }
+  $("#sKeyState").textContent = "Checking…";
+  try {
+    const r = await fetch("https://api.anthropic.com/v1/messages", {method: "POST",
+      headers: {"content-type": "application/json", "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
+      body: JSON.stringify({model: AI_MODEL, max_tokens: 5, messages: [{role: "user", content: "Reply OK"}]})});
+    if (r.status === 401 || r.status === 403) { $("#sKeyState").textContent = "Key not accepted"; return; }
+    S.aiKey = k; await kvSet("aiKey", k); $("#sKey").value = ""; $("#sKeyState").textContent = r.ok ? "Key saved ✓" : "Saved (couldn't fully check)"; toast("AI reading is on");
+  } catch { S.aiKey = k; await kvSet("aiKey", k); $("#sKey").value = ""; $("#sKeyState").textContent = "Saved (offline, not checked)"; }
+};
+$("#sKeyDel").onclick = async () => { S.aiKey = ""; await kvSet("aiKey", ""); renderSettings(); toast("Key removed"); };
+$("#sIgnore").addEventListener("change", async e => { S.ignore = e.target.value.split(",").map(x => x.trim()).filter(Boolean); await kvSet("ignore", S.ignore); toast("Saved"); });
+$$("#qSeg button").forEach(b => b.onclick = async () => { S.quality = b.dataset.q; await kvSet("quality", S.quality); renderSettings(); });
+$$("#aiSeg button").forEach(b => b.onclick = async () => { S.ai = b.dataset.ai === "1"; await kvSet("ai", S.ai); renderSettings(); });
+
+/* ---------------- setup ---------------- */
+$("#setupGo").onclick = async () => {
+  const i = cleanInit($("#setupInit").value), c = cleanCur($("#setupCur").value) || "ZAR";
+  if (!i) { toast("Please enter your initials"); return; }
+  S.initials = i; S.currency = c.length === 3 ? c : "ZAR";
+  await kvSet("initials", S.initials); await kvSet("currency", S.currency);
+  go("home");
+};
+
+/* ---------------- boot ---------------- */
+(async function boot(){
+  db = await openDB();
+  if (db) {
+    try { await kvSet("_probe", 1); } catch { db = null; }
+  }
+  storageOK = !!db;
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+  S.initials = await kvGet("initials", "");
+  S.currency = await kvGet("currency", "ZAR");
+  S.quality = await kvGet("quality", "small");
+  S.ai = await kvGet("ai", true);
+  S.projects = await kvGet("projects", []);
+  S.ignore = await kvGet("ignore", ["ACMS"]);
+  S.aiKey = await kvGet("aiKey", "");
+  go(S.initials ? "home" : "setup");
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+  renderInstall();
+  // warm up the slip reader in the background so the first scan is quick
+  if (S.ai && isWebLink() && navigator.onLine !== false) setTimeout(() => getOcr().catch(() => {}), 2500);
+})();
+
+/* ---------------- install prompt ---------------- */
+let deferredInstall = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredInstall = e; renderInstall(); });
+window.addEventListener("appinstalled", () => { deferredInstall = null; renderInstall(); });
+function isOwnName(n){ const q = String(n).toLowerCase().replace(/[^a-z0-9]/g, ""); return (S.ignore || []).some(x => { x = x.toLowerCase().replace(/[^a-z0-9]/g, ""); return x && q.includes(x); }); }
+function isWebLink(){ return /^https?:$/.test(location.protocol); }
+function isStandalone(){ return (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone === true; }
+async function renderInstall(){
+  const box = $("#installBox"); if (!box) return;
+  if (!isWebLink()) {
+    box.innerHTML = `<div class="status warn"><span class="grow"><b>Opened as a file.</b> Scanning and saving work, but reading slips, WhatsApp sharing and installing need the app's web link.</span></div>`;
+    return;
+  }
+  if (isStandalone() || (await kvGet("installHidden", false))) { box.innerHTML = ""; return; }
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  box.innerHTML = `<div class="card install"><img src="icons/icon-192.png" alt=""><div class="grow">
+    <h3>Install Slip Happens</h3>
+    <p class="muted" style="margin:2px 0 10px">${deferredInstall ? "Add it to your home screen so it opens like a normal app." :
+      ios ? "In Safari, tap the <b>Share</b> button, then <b>Add to Home Screen</b>." :
+            "In Chrome, tap the <b>⋮</b> menu, then <b>Install app</b> or <b>Add to Home screen</b>."}</p>
+    <div class="rowb">${deferredInstall ? `<button class="btn sm" id="instGo">Install app</button>` : ""}<button class="btn ghost sm" id="instHide">Hide</button></div></div></div>`;
+  const g = $("#instGo"); if (g) g.onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice.catch(() => {}); deferredInstall = null; renderInstall(); };
+  $("#instHide").onclick = async () => { await kvSet("installHidden", true); renderInstall(); };
+}
+
+// test hooks (harmless)
+window.__SH = {buildPdf, processPage, detectQuad, cleanAmount, cleanSupplier, extractFields, S};
+})();
+</script>
+</body>
+</html>
