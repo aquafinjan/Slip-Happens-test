@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Slip Happens">
-<title>Slip Happens</title>
+<title>Slip Happens (test)</title>
 <style>
   :root{
     --navy:#00143C; --navy2:#0F2A4E;
@@ -312,7 +312,7 @@
   <button class="back hidden" id="backBtn" aria-label="Back">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
   </button>
-  <h1 id="title">Slip Happens</h1>
+  <h1 id="title">Slip Happens</h1><span class="tag gold" style="margin-left:8px">Test</span>
   <span class="who hidden" id="who"></span>
 </header>
 
@@ -581,7 +581,7 @@ let db = null, memFiles = [], memKV = {}, storageOK = true;
 function openDB(){
   return new Promise(res => {
     try {
-      const rq = indexedDB.open("sliphappens", 1);
+      const rq = indexedDB.open("sliphappens-test", 1);
       rq.onupgradeneeded = () => {
         const d = rq.result;
         if (!d.objectStoreNames.contains("files")) { const s = d.createObjectStore("files", {keyPath:"id", autoIncrement:true}); s.createIndex("folder", "folder"); }

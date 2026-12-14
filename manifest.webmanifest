@@ -1,6 +1,6 @@
 {
-  "name": "Slip Happens",
-  "short_name": "Slip Happens",
+  "name": "Slip Happens (test)",
+  "short_name": "SH test",
   "description": "Scan slips, receipts and invoices into small, neatly named A4 PDFs.",
   "start_url": "./index.html",
   "scope": "./",
