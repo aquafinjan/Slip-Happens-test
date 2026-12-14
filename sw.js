@@ -1,5 +1,5 @@
 // Slip Happens service worker: keeps the app working offline
-const VERSION = "sh-test-v4";
+const VERSION = "sh-test-v5";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png",
   "./icons/apple-touch-icon.png", "./lib/pdf.min.js", "./lib/pdf.worker.min.js", "./lib/tesseract.min.js", "./lib/worker.min.js"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
