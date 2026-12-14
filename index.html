@@ -494,14 +494,8 @@
       </div>
     </div>
     <div class="card">
-      <h3>AI reading <span class="tag gold" style="margin-left:6px">Most accurate</span></h3>
-      <p class="muted" style="margin:0 0 12px">Reads logos, handwritten tips and handwritten totals. Paste a Claude API key (from console.anthropic.com). Each slip costs well under R1. The key stays on this phone only. <b>With a key saved, photos of your slips are sent to Anthropic to be read.</b> Leave it empty to keep everything on the phone and use the free reader.</p>
-      <input class="inp" id="sKey" type="password" autocomplete="off" placeholder="sk-ant-…" style="margin-bottom:10px">
-      <div class="rowb"><button class="btn sm" id="sKeySave">Save key</button><button class="btn ghost sm" id="sKeyDel">Remove</button><span class="muted grow" id="sKeyState" style="align-self:center;text-align:right"></span></div>
-    </div>
-    <div class="card">
       <h3>Read slips automatically</h3>
-      <p class="muted" style="margin:0 0 12px" id="aiPrivacy">The app reads the date, currency, amount and supplier and fills them in for you to check.</p>
+      <p class="muted" style="margin:0 0 12px" id="aiPrivacy">The app reads the date, currency, amount and supplier on this phone and fills them in for you to check. Your slips stay on this phone and are never sent anywhere, unless you choose to share or back them up.</p>
       <div class="seg" id="aiSeg">
         <button data-ai="1">On</button>
         <button data-ai="0">Off (type it myself)</button>
@@ -994,13 +988,6 @@ function processPage(p){
       od[o+3] = 255;
     }
   }
-  // keep a colour copy for AI reading (handwriting and logos survive better in colour)
-  try {
-    const ws = Math.min(1, 1568 / Math.max(ow, oh));
-    const full = document.createElement("canvas"); full.width = ow; full.height = oh; full.getContext("2d").putImageData(id, 0, 0);
-    const wc = document.createElement("canvas"); wc.width = Math.round(ow*ws); wc.height = Math.round(oh*ws);
-    wc.getContext("2d").drawImage(full, 0, 0, wc.width, wc.height); p.warp = wc;
-  } catch {}
   if (p.mode === "scan") cleanScan(id, ow, oh); else autoLevels(id);
   ox.putImageData(id, 0, 0);
   return out;
@@ -1344,40 +1331,6 @@ function extractFields(raw, defCur, ignoreNames){
   return out;
 }
 
-/* ---------------- AI reading (optional, most accurate) ---------------- */
-const AI_MODEL = "claude-sonnet-5-5";
-async function aiRead(pages, signalToken){
-  const imgs = [];
-  for (const p of pages.slice(0, 4)) {
-    const c = p.warp || p.out;
-    const blob = await toJpeg(c, 0.82);
-    const b64 = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(",")[1]); fr.readAsDataURL(blob); });
-    imgs.push({type: "image", source: {type: "base64", media_type: "image/jpeg", data: b64}});
-  }
-  const own = (S.ignore || []).join(", ") || "none";
-  const prompt =
-`These ${imgs.length} image(s) are the page(s), in order, of ONE purchase document: a till slip, receipt, restaurant bill or invoice, usually from Africa. Today is ${todayISO()}.
-
-Read it the way a careful accountant would and extract:
-- supplier: the business that issued the document, as its short trading name (e.g. "Hertz", "Woolworths", "Java House"). The name is often ONLY in a logo or picture at the top: read the logo. Drop legal suffixes like (Pty) Ltd, Ltd, CC. Never use the customer's own company (${own}) or the payment processor/bank.
-- amount: the FINAL amount actually paid or due, including VAT/tax and any TIP or gratuity. Restaurant slips often have a handwritten tip and a handwritten new total near the bottom: if a handwritten total exists, use it; if only a handwritten tip exists, add it to the printed total. Ignore subtotals, "cash tendered", change, loyalty points and running totals. Plain number, no thousands separators.
-- currency: ISO 4217 code, judged from symbols (R = ZAR, KSh = KES, USh = UGX, FRw = RWF, TSh = TZS, N$ = NAD, ₦ = NGN, GH₵ = GHS, € = EUR, £ = GBP, $ = USD unless clearly local), the address, phone code (+27, +254, +256, +250, +255) and tax wording.
-- date: transaction or invoice date as YYYY-MM-DD. These documents are usually day-first (03/04/2026 = 3 April 2026).
-
-Reply with only this JSON object and nothing else:
-{"supplier": string or null, "amount": number or null, "currency": "XXX" or null, "date": "YYYY-MM-DD" or null, "tip_included": true or false, "notes": "one short sentence about anything unclear, or empty string"}`;
-  const res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {"content-type": "application/json", "x-api-key": S.aiKey, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-    body: JSON.stringify({model: AI_MODEL, max_tokens: 400, messages: [{role: "user", content: [...imgs, {type: "text", text: prompt}]}]})
-  });
-  if (!res.ok) { let m = ""; try { m = (await res.json()).error.message; } catch {} const e = new Error(m || ("HTTP " + res.status)); e.status = res.status; throw e; }
-  const data = await res.json();
-  const text = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("");
-  const j = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
-  return JSON.parse(j);
-}
-
 async function readSlip(){
   const box = $("#aiStatus");
   if (!F.date.value) { F.date.value = todayISO(); }
@@ -1386,25 +1339,6 @@ async function readSlip(){
   const say = html => { if (S.aiCtl === token) box.innerHTML = html; };
   say(`<div class="status"><span class="spin"></span><span class="grow" id="ocrMsg">Reading the slip… you can start typing meanwhile.</span></div>`);
   const fill = (k, v) => { if (v === null || v === undefined || v === "") return; if (S.touched[k]) return; F[k].value = v; setSug(k, true); };
-  if (S.aiKey && navigator.onLine !== false) {
-    try {
-      say(`<div class="status"><span class="spin"></span><span class="grow">Sending the slip to Claude AI to read… you can start typing meanwhile.</span></div>`);
-      const r = await aiRead(S.pages, token);
-      if (S.aiCtl !== token) return;
-      if (typeof r.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(r.date)) fill("date", r.date);
-      else if (!S.touched.date) setDateWarn(true);
-      if (typeof r.currency === "string" && /^[A-Za-z]{3}$/.test(r.currency.trim())) fill("cur", r.currency.trim().toUpperCase());
-      if (r.amount !== null && r.amount !== undefined && cleanAmount(r.amount)) fill("amt", cleanAmount(r.amount));
-      if (typeof r.supplier === "string" && r.supplier.trim() && !isOwnName(r.supplier)) fill("sup", r.supplier.trim());
-      $("#sugNote").textContent = (r.tip_included ? "Tip included in the total. " : "") + (r.notes ? "Note: " + r.notes : "");
-      say(`<div class="status warn"><span class="grow"><b>Read by AI.</b> Check the highlighted fields before saving.</span></div>`);
-      if (S.aiCtl === token) S.aiCtl = null; updateName(); return;
-    } catch (e) {
-      if (S.aiCtl !== token) return;
-      if (e && (e.status === 401 || e.status === 403)) toast("AI key not accepted. Check it in Settings. Using the phone reader.", 4000);
-      // fall through to the on-phone reader
-    }
-  }
   try {
     let text = S.pages.map(p => p.text || "").join("\n").trim();
     if (text.replace(/\s/g, "").length < 20) {
@@ -1878,10 +1812,6 @@ $("#folderMenu").onclick = async () => {
 
 /* ---------------- settings ---------------- */
 async function renderSettings(){
-  $("#sKey").value = ""; $("#sKeyState").textContent = S.aiKey ? "Key saved ✓" : "No key";
-  $("#aiPrivacy").textContent = S.aiKey
-    ? "The app reads the date, currency, amount and supplier and fills them in for you to check. Because an AI key is saved, photos of your slips are sent to Anthropic's Claude to be read. Remove the key to keep everything on this phone."
-    : "The app reads the date, currency, amount and supplier on the phone itself and fills them in for you to check. Nothing is sent anywhere.";
   $("#sInit").value = S.initials; $("#sCur").value = S.currency; $("#sIgnore").value = (S.ignore || []).join(", ");
   $$("#qSeg button").forEach(b => b.classList.toggle("on", b.dataset.q === S.quality));
   $$("#aiSeg button").forEach(b => b.classList.toggle("on", (b.dataset.ai === "1") === S.ai));
@@ -1894,18 +1824,6 @@ async function renderSettings(){
 }
 $("#sInit").addEventListener("change", async e => { const v = cleanInit(e.target.value); if (!v) { e.target.value = S.initials; toast("Initials can't be empty"); return; } S.initials = v; e.target.value = v; await kvSet("initials", v); $("#who").textContent = v; toast("Initials saved"); });
 $("#sCur").addEventListener("change", async e => { const v = cleanCur(e.target.value); if (v.length !== 3) { e.target.value = S.currency; return; } S.currency = v; e.target.value = v; await kvSet("currency", v); toast("Saved"); });
-$("#sKeySave").onclick = async () => {
-  const k = $("#sKey").value.trim(); if (!k) { toast("Paste your key first"); return; }
-  $("#sKeyState").textContent = "Checking…";
-  try {
-    const r = await fetch("https://api.anthropic.com/v1/messages", {method: "POST",
-      headers: {"content-type": "application/json", "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true"},
-      body: JSON.stringify({model: AI_MODEL, max_tokens: 5, messages: [{role: "user", content: "Reply OK"}]})});
-    if (r.status === 401 || r.status === 403) { $("#sKeyState").textContent = "Key not accepted"; return; }
-    S.aiKey = k; await kvSet("aiKey", k); $("#sKey").value = ""; $("#sKeyState").textContent = r.ok ? "Key saved ✓" : "Saved (couldn't fully check)"; toast("AI reading is on");
-  } catch { S.aiKey = k; await kvSet("aiKey", k); $("#sKey").value = ""; $("#sKeyState").textContent = "Saved (offline, not checked)"; }
-};
-$("#sKeyDel").onclick = async () => { S.aiKey = ""; await kvSet("aiKey", ""); renderSettings(); toast("Key removed"); };
 $("#sIgnore").addEventListener("change", async e => { S.ignore = e.target.value.split(",").map(x => x.trim()).filter(Boolean); await kvSet("ignore", S.ignore); toast("Saved"); });
 $$("#qSeg button").forEach(b => b.onclick = async () => { S.quality = b.dataset.q; await kvSet("quality", S.quality); renderSettings(); });
 $$("#aiSeg button").forEach(b => b.onclick = async () => { S.ai = b.dataset.ai === "1"; await kvSet("ai", S.ai); renderSettings(); });
@@ -1939,7 +1857,8 @@ $("#setupGo").onclick = async () => {
     S.ignore = S.initials ? ["ACMS"] : [];
     if (S.initials) await kvSet("ignore", S.ignore);
   }
-  S.aiKey = await kvGet("aiKey", "");
+  // AI reading was removed: forget any key saved by an older version
+  if (await kvGet("aiKey", "")) await kvSet("aiKey", "");
   go(S.initials ? "home" : "setup");
   if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
   renderInstall();
